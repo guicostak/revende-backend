@@ -33,6 +33,8 @@ implementação que dependa delas precisa de confirmação antes.
 - [ ] **Quem cria evento?** Hoje qualquer usuário logado — ver [[RN-010 Quem pode cadastrar evento]].
       Precisa de papel `ADMIN`, curadoria, ou integração com fonte oficial?
 - [ ] Eventos duplicados: qual a chave natural (nome + data + local)?
+- [ ] **Parceiros são empresas com acordo, ou validamos ingresso de qualquer plataforma?**
+      Decide o desenho da validação em [[ADR-0007 Eventos de parceiros como cópia sincronizada]].
 - [ ] Evento que já passou some da vitrine? Não há regra hoje.
 
 ## Ciclo de vida
