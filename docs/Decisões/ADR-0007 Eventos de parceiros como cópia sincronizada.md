@@ -6,7 +6,13 @@ data: 2026-12-22
 
 # ADR-0007 — Eventos de parceiros como cópia sincronizada
 
-**Status:** Proposta · **Data:** 2026-12-22
+**Status:** Proposta · **Data:** 2026-12-22 · **Revista:** 2026-12-22 (parceiro obrigatório)
+
+> [!important] Revisão
+> O parceiro passou a ser **obrigatório**: todo evento tem um, e sem ele não há anúncio. E
+> parceiro é **toda plataforma que vende ingresso**, com ou sem acordo — o que varia é o
+> modo de transferência. Os itens 1, 2 e 4 abaixo já estão ajustados; o detalhe está em
+> [[Parceiros e transferência do ingresso]].
 
 ## Contexto
 
@@ -29,8 +35,9 @@ Os fatos que pesam:
   visita deixa a página lenta ou fora do ar — e o buscador penaliza os dois.
 - **Numa disputa, vale o que o comprador viu.** Se o parceiro mudar nome, data ou local, a
   nossa cópia é o registro do que estava anunciado.
-- **Nem todo evento terá parceiro.** Hoje quem cadastra o evento é quem vende, e boa parte
-  dos ingressos revendidos vem de plataformas que nunca vão se integrar conosco.
+- **Todo evento tem parceiro, mas nem todo parceiro terá integração.** O art. 17 do decreto
+  exige a transferência pela plataforma oficial, então a Revende precisa saber qual é. Mas
+  boa parte dos ingressos revendidos vem de plataformas que nunca vão se integrar conosco.
 - **O volume é pequeno para o Postgres.** 1000 parceiros com 500 eventos ativos cada são
   500 mil linhas, algumas centenas de MB. Evento passado pode ser arquivado ou particionado
   por data.
@@ -43,14 +50,18 @@ autenticação e limite de chamadas diferentes.
 **Guardamos os eventos dos parceiros como uma cópia sincronizada; a validade do ingresso
 consultamos sempre na hora.**
 
-1. Nova tabela `parceiros`: quem emite o ingresso e como falamos com ele (nome, slug, tipo
-   de integração, se está ativo).
-2. `events` ganha a origem: `parceiro_id` (nulo para evento criado na Revende),
-   `evento_externo_id` — o par é único — e `sincronizado_em`.
+1. Nova tabela `parceiros`: quem emite o ingresso e como a troca de titular acontece nele
+   (nome, slug, `modo_de_transferencia` — `NA_PLATAFORMA`, `API` ou `NAO_PERMITE` —, prazo
+   para transferir, dados exigidos do novo titular, se está ativo).
+2. `events` ganha `parceiro_id`, **obrigatório**: sem parceiro, o evento não aceita anúncio.
+   Evento criado na Revende também aponta para a plataforma que emitiu o ingresso. Quando
+   houver sincronização, entram `evento_externo_id` — o par com `parceiro_id` é único — e
+   `sincronizado_em`.
 3. **O parceiro é a fonte da verdade do evento.** Nossa cópia é atualizada por aviso do
    parceiro (webhook) ou por busca periódica. Evento cancelado lá sai da vitrine aqui.
-4. **A validade do ingresso nunca é guardada.** Consultamos a API do parceiro ao publicar o
-   anúncio e de novo no checkout. É esse fato que sustenta a proteção do pagamento.
+4. **A validade do ingresso nunca é guardada.** Nos parceiros com API, consultamos ao
+   publicar o anúncio e de novo no checkout. Nos parceiros sem API (`NA_PLATAFORMA`), quem
+   vende transfere na plataforma e o comprador confirma; a proteção vem da conta de garantia.
 5. Cada parceiro é um **adaptador** atrás de uma porta comum de saída (buscar eventos,
    validar ingresso), em `catalog/adapter/out`. Parceiro novo é adaptador novo; o domínio
    não muda — [[ADR-0001 Adotar arquitetura hexagonal]].
@@ -64,7 +75,7 @@ atual até o agregado ser remodelado.
 
 - A vitrine continua sendo uma consulta SQL, rápida e indexada, independente dos parceiros.
 - Parceiro fora do ar não derruba a vitrine nem as páginas que ranqueiam.
-- Evento com e sem parceiro convivem no mesmo modelo.
+- Parceiro com e sem integração convivem no mesmo modelo: integrar é trocar o modo, não remodelar.
 - O ponto de escala — integrar parceiro novo — fica isolado em adaptadores.
 
 **Negativas:**
@@ -91,8 +102,10 @@ atual até o agregado ser remodelado.
 
 ## Em aberto
 
-- Os parceiros são empresas com quem a Revende fecha acordo, ou a ideia é validar ingressos
-  de qualquer plataforma, mesmo sem acordo? A resposta muda o desenho da validação — ver
-  [[Perguntas em Aberto]].
+- ~~Os parceiros são empresas com quem a Revende fecha acordo, ou a ideia é validar ingressos
+  de qualquer plataforma, mesmo sem acordo?~~ **Respondida em 2026-12-22:** toda plataforma
+  que vende ingresso é parceiro; o acordo só muda o modo de transferência.
+- Homologação de um parceiro com API, lista inicial e plataforma fora da lista — ver
+  [[Parceiros e transferência do ingresso]].
 
 Ver [[Índice de Decisões]]
