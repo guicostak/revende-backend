@@ -7,6 +7,7 @@ import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,6 +63,13 @@ class DemoSeedTest {
         // O festival tem seis ofertas ativas — a vendida não conta.
         mockMvc.perform(get("/api/listings").param("q", "Maré Alta").param("size", "60"))
                 .andExpect(jsonPath("$.totalElements").value(6));
+
+        // Parte dos vendedores tem foto e parte não: a vitrine precisa dos dois casos.
+        mockMvc.perform(get("/api/listings").param("size", "60"))
+                .andExpect(
+                        jsonPath("$.content[*].sellerPictureUrl", hasItem(startsWith("https://images.unsplash.com/"))))
+                .andExpect(jsonPath("$.content[?(@.sellerName == 'Bruno Teixeira')].sellerPictureUrl")
+                        .isEmpty());
 
         // Toda categoria da lista tem ao menos um evento à venda.
         for (String categoria :

@@ -25,7 +25,7 @@ public interface TicketListingJpaRepository extends JpaRepository<TicketListing,
                    e.id AS "eventId", e.name AS "eventName", e.description AS "eventDescription",
                    e.starts_at AS "eventStartsAt", e.venue AS "eventVenue", e.city AS "eventCity",
                    e.category AS "eventCategory", e.image_url AS "eventImageUrl",
-                   u.id AS "sellerId", u.name AS "sellerName"
+                   u.id AS "sellerId", u.name AS "sellerName", u.profile_picture_url AS "sellerPictureUrl"
             """;
 
     // Fora da vitrine a contagem de ofertas do evento não se aplica: vai nula.

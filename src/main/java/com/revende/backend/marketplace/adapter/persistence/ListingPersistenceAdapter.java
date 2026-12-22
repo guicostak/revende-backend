@@ -87,6 +87,7 @@ public class ListingPersistenceAdapter implements ListingRepositoryPort, Listing
                 event,
                 row.getSellerId(),
                 row.getSellerName(),
+                row.getSellerPictureUrl(),
                 TicketType.valueOf(row.getTicketType()),
                 row.getOriginalPrice(),
                 row.getPrice(),

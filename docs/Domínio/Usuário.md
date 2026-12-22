@@ -35,5 +35,5 @@ Nenhum. É um bean anêmico com getters e setters públicos — qualquer código
 ## Exposição
 
 `AuthResponse` devolve `token`, `userId`, `name`, `email`.
-`ListingResponse` expõe `sellerId` e `sellerName` — **nunca** e-mail, telefone ou hash.
+`ListingResponse` expõe `sellerId`, `sellerName` e `sellerPictureUrl` (de `profile_picture_url`, ausente sem foto) — **nunca** e-mail, telefone ou hash.
 Ver [[Qualidade de Código]] §segurança.
