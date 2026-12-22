@@ -24,5 +24,6 @@ atualize a nota no mesmo commit.**
 | RN-012 | [[RN-012 Cancelamento é lógico]] | Marketplace | `#implementada` |
 | RN-013 | [[RN-013 Busca de eventos por cidade ou nome]] | Catalog | `#implementada` |
 | RN-014 | [[RN-014 Plataforma não intermedia pagamento]] | Marketplace | `#implementada` (por omissão) |
+| RN-015 | [[RN-015 Recuperação de senha por link de uso único]] | Identity | `#implementada` |
 
 Voltar: [[Home]] · Ver também [[Índice de Casos de Uso]] · [[Dívidas Técnicas]]

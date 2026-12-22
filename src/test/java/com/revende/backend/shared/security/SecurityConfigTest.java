@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.revende.backend.identity.application.port.LoginUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
+import com.revende.backend.identity.application.port.RequestPasswordResetUseCase;
+import com.revende.backend.identity.application.port.ResetPasswordUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -45,6 +47,12 @@ class SecurityConfigTest {
 
     @MockBean
     private RefreshSessionUseCase refreshSession;
+
+    @MockBean
+    private RequestPasswordResetUseCase requestPasswordReset;
+
+    @MockBean
+    private ResetPasswordUseCase resetPassword;
 
     // O filtro JWT depende do cache. Mockado e sem stub, ele devolve Optional vazio para
     // qualquer id — ou seja, nenhuma requisição fica autenticada, que é exatamente o

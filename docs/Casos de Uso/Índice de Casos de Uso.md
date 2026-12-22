@@ -20,10 +20,12 @@ antes, o que acontece, quais regras se aplicam e o que pode dar errado**.
 | UC-09 | [[UC-09 Publicar anúncio]] | `POST /api/listings` | JWT |
 | UC-10 | [[UC-10 Marcar anúncio como vendido]] | `PATCH /api/listings/{id}/sold` | JWT (dono) |
 | UC-11 | [[UC-11 Cancelar anúncio]] | `DELETE /api/listings/{id}` | JWT (dono) |
+| UC-12 | [[UC-12 Pedir redefinição de senha]] | `POST /api/auth/forgot-password` | público |
+| UC-13 | [[UC-13 Redefinir senha]] | `POST /api/auth/reset-password` | público (token do link) |
 
 ## O que ainda não existe
 
-Comprar, reservar, contatar vendedor, avaliar, editar anúncio, editar evento, trocar senha,
+Comprar, reservar, contatar vendedor, avaliar, editar anúncio, editar evento, trocar senha logado,
 excluir conta. Ver [[RN-014 Plataforma não intermedia pagamento]] e [[Perguntas em Aberto]].
 
 Voltar: [[Home]] · Ver [[Índice de Regras]] · [[Arquitetura Hexagonal]]

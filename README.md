@@ -18,12 +18,34 @@ API em `http://localhost:8080`. O banco H2 sobe **vazio** a cada start:
 > a aplicação usa um valor padrão **apenas para desenvolvimento**.
 crie sua conta em `POST /api/auth/register` e um evento em `POST /api/events`.
 
+## E-mail (recuperação de senha)
+
+Os e-mails saem por SMTP. Localmente, `docker compose up mail` sobe o **Mailpit**, que
+captura tudo sem entregar: caixa de entrada em `http://localhost:8025`. Os defaults já
+apontam para ele.
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `MAIL_HOST` / `MAIL_PORT` | servidor SMTP | `localhost` / `1025` |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | credenciais do provedor | vazio |
+| `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | ligar em produção | `false` |
+| `MAIL_FROM` | remetente | `Revende <nao-responda@revende.net>` |
+| `PASSWORD_RESET_URL` | página do frontend que recebe o token | `http://localhost:3000/redefinir-senha` |
+| `PASSWORD_RESET_EXPIRATION_MS` | validade do link | 30 min |
+| `PASSWORD_RESET_COOLDOWN_MS` | intervalo entre pedidos da mesma conta | 1 min |
+
+> Em produção, sem SMTP configurado, o pedido continua respondendo 204, mas o e-mail não
+> sai — a falha aparece só no log. Configure o provedor antes de divulgar a função.
+
 ## Endpoints
 
 | Método | Rota | Auth | Descrição |
 |--------|------|------|-----------|
 | POST | `/api/auth/register` | público | Cria conta (retorna JWT) |
 | POST | `/api/auth/login` | público | Login (retorna JWT) |
+| POST | `/api/auth/refresh` | público | Troca o refresh token por uma sessão nova |
+| POST | `/api/auth/forgot-password` | público | Envia link de redefinição de senha (sempre 204) |
+| POST | `/api/auth/reset-password` | público | Troca a senha com o token do link (204) |
 | GET | `/api/events` | público | Lista eventos (`?city=` `?name=`) |
 | GET | `/api/events/{id}` | público | Detalhe do evento |
 | POST | `/api/events` | JWT | Cria evento |

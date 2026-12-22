@@ -2,6 +2,7 @@ package com.revende.backend.shared.web;
 
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
+import com.revende.backend.identity.application.InvalidPasswordResetTokenException;
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,6 +38,13 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnauthenticated(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED.value(), exception.getMessage()));
+    }
+
+    // 400, não 401: quem chama não está autenticando, está usando um link que não serve mais.
+    @ExceptionHandler(InvalidPasswordResetTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidResetToken(InvalidPasswordResetTokenException exception) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), exception.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
