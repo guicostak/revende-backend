@@ -41,3 +41,19 @@ que deve continuar até haver decisão sobre contato ([[RN-014 Plataforma não i
 
 só ativos aparecem · filtro por evento · resposta não contém e-mail/telefone/senha ·
 contagem de queries não cresce com o número de anúncios.
+
+## Na v2 (2026-12-21)
+
+Implementado. Vitrine **paginada**, numa consulta só por página (sem N+1 — ver
+[[ADR-0004 Vitrine como modelo de leitura]]). Filtros somados: `eventId`, `city` exata e `q`,
+que procura em nome do evento, cidade e categoria. Só anúncio **ativo de evento futuro**.
+`GET /api/listings/cities` lista as cidades com anúncio na vitrine. A resposta traz
+`createdAt` e nunca e-mail, telefone ou senha.
+
+### Uma oferta por evento (2026-12-21)
+
+`?onePerEvent=true` devolve só o anúncio mais barato de cada evento, e cada um leva
+`eventOfferCount` — quantas ofertas ativas o evento tem, contando ele. É a grade da home:
+três cards seguidos do mesmo evento faziam a vitrine parecer duplicada. A paginação e o
+`totalElements` passam a contar eventos. Sem o parâmetro, a lista é a de sempre (é o que
+a página do evento usa, com `eventId`). Fora da vitrine o campo não vem.

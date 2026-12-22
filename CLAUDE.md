@@ -269,9 +269,11 @@ Regra prática: **toda coluna que aparece em `WHERE` de consulta da vitrine prec
 
 ## 5. Estado atual e lições da versão anterior
 
-**O domínio foi zerado em 2026-08-27** para ser remodelado em hexagonal. De pé hoje:
-ponto de entrada Spring Boot, teste de subida contra Postgres real, pipeline de 7
-estágios, Docker, Flyway e configuração por ambiente. Zero código de negócio.
+**O domínio foi zerado em 2026-08-27** para ser remodelado em hexagonal. Já voltaram,
+no formato novo: `identity` (cadastro, login, sessão com refresh token, recuperação de
+senha), `catalog` (eventos) e `marketplace` (anúncios, UC-03 a UC-11). A vitrine é um
+modelo de leitura por SQL — [ADR-0004](docs/Decisões/ADR-0004%20Vitrine%20como%20modelo%20de%20leitura.md).
+O perfil `local` carrega dados de exemplo de `db/seed`.
 
 O código anterior está no histórico, em `c300a61`. Ele funcionava, e mesmo assim
 carregava os defeitos abaixo. **Não repita nenhum** — cada um custou uma nota em
@@ -291,12 +293,10 @@ carregava os defeitos abaixo. **Não repita nenhum** — cada um custou uma nota
 
 Pendências de infraestrutura que atravessaram a remodelagem:
 
-1. `V1__baseline.sql` descreve o **modelo antigo**. Ao definir as entidades novas, ela
-   precisa ser reescrita, senão `ddl-auto: validate` acusa divergência.
-2. Spring Security está no classpath **sem configuração**: hoje toda rota fica sob HTTP
-   Basic com senha aleatória, inclusive `/actuator/health` — o que quebra as sondas.
-3. O quality gate do Sonar mede código novo; com o domínio zerado, a régua de cobertura
-   vai apertar de verdade a partir da primeira classe escrita.
+1. A revisão implantada no Cloud Run ainda é anterior ao `SecurityConfig`: lá, toda rota
+   fica sob HTTP Basic, e o front não consegue consumir a API.
+2. O quality gate do Sonar mede código novo; a régua de cobertura vale para cada classe
+   escrita desde a remodelagem.
 
 ## 6. Comandos
 
