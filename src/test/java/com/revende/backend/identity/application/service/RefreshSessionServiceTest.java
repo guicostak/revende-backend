@@ -3,6 +3,7 @@ package com.revende.backend.identity.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -77,7 +78,7 @@ class RefreshSessionServiceTest {
         when(refreshTokens.findByTokenHash(TOKEN_HASH)).thenReturn(Optional.of(guardado));
         when(users.findById(7L)).thenReturn(Optional.of(usuarioAtivo()));
         when(refreshTokens.revokeIfActive(eq(1L), any(Instant.class))).thenReturn(true);
-        when(sessionIssuer.issueFor(any(User.class)))
+        when(sessionIssuer.issueFor(any(User.class), anyBoolean()))
                 .thenReturn(new AuthenticatedUser("novo-access", "novo-refresh", 7L, "Ana", "ana@exemplo.com"));
 
         AuthenticatedUser resultado = service.refresh(TOKEN_PURO);
@@ -113,7 +114,7 @@ class RefreshSessionServiceTest {
 
         // Token já usado reaparecendo é sinal de roubo: a sessão inteira cai, não só ele.
         verify(refreshTokens).revokeAllForUser(eq(7L), any(Instant.class));
-        verify(sessionIssuer, never()).issueFor(any());
+        verify(sessionIssuer, never()).issueFor(any(), anyBoolean());
     }
 
     @Test
@@ -141,7 +142,7 @@ class RefreshSessionServiceTest {
         // até vencer, e é a recusa da renovação que encerra a sessão.
         assertThatThrownBy(() -> service.refresh(TOKEN_PURO)).isInstanceOf(InvalidRefreshTokenException.class);
 
-        verify(sessionIssuer, never()).issueFor(any());
+        verify(sessionIssuer, never()).issueFor(any(), anyBoolean());
     }
 
     @Test
@@ -155,6 +156,6 @@ class RefreshSessionServiceTest {
         assertThatThrownBy(() -> service.refresh(TOKEN_PURO)).isInstanceOf(InvalidRefreshTokenException.class);
 
         verify(refreshTokens).revokeAllForUser(eq(7L), any(Instant.class));
-        verify(sessionIssuer, never()).issueFor(any());
+        verify(sessionIssuer, never()).issueFor(any(), anyBoolean());
     }
 }

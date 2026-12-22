@@ -42,7 +42,8 @@ public class RegisterUserService implements RegisterUserUseCase {
                 .updatedAt(agora)
                 .build());
 
-        return sessionIssuer.issueFor(salvo);
+        // Quem acabou de criar a conta não escolheu "manter conectado": vale o padrão, desmarcado.
+        return sessionIssuer.issueFor(salvo, false);
     }
 
     private String blankToNull(String value) {
