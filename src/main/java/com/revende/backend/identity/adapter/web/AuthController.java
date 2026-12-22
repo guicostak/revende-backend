@@ -9,12 +9,14 @@ import com.revende.backend.identity.adapter.web.dto.ResetPasswordRequest;
 import com.revende.backend.identity.application.port.AuthenticatedUser;
 import com.revende.backend.identity.application.port.LoginCommand;
 import com.revende.backend.identity.application.port.LoginUseCase;
+import com.revende.backend.identity.application.port.LogoutUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserCommand;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
 import com.revende.backend.identity.application.port.RequestPasswordResetUseCase;
 import com.revende.backend.identity.application.port.ResetPasswordCommand;
 import com.revende.backend.identity.application.port.ResetPasswordUseCase;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,7 @@ public class AuthController {
     private final RegisterUserUseCase registerUser;
     private final LoginUseCase login;
     private final RefreshSessionUseCase refreshSession;
+    private final LogoutUseCase logout;
     private final RequestPasswordResetUseCase requestPasswordReset;
     private final ResetPasswordUseCase resetPassword;
 
@@ -44,13 +47,21 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return AuthResponse.from(login.login(new LoginCommand(request.email(), request.password())));
+    public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return AuthResponse.from(login.login(new LoginCommand(
+                request.email(), request.password(), Boolean.TRUE.equals(request.rememberMe()), http.getRemoteAddr())));
     }
 
     @PostMapping("/refresh")
     public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
         return AuthResponse.from(refreshSession.refresh(request.refreshToken()));
+    }
+
+    /** Sempre 204: token desconhecido ou já revogado também deixa a sessão encerrada. */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshRequest request) {
+        logout.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 
     /** Sempre 204: a resposta não pode revelar se o e-mail tem conta. */

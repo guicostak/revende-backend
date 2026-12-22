@@ -39,6 +39,10 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** "Manter conectado" marcado no login. A renovação herda, e com ela a duração. */
+    @Column(nullable = false)
+    private boolean persistent;
+
     public boolean isRevoked() {
         return revokedAt != null;
     }

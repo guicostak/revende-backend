@@ -17,6 +17,7 @@ import com.revende.backend.identity.application.InvalidPasswordResetTokenExcepti
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
 import com.revende.backend.identity.application.port.AuthenticatedUser;
 import com.revende.backend.identity.application.port.LoginUseCase;
+import com.revende.backend.identity.application.port.LogoutUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserCommand;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
@@ -69,6 +70,9 @@ class AuthControllerTest {
 
     @MockBean
     private RefreshSessionUseCase refreshSession;
+
+    @MockBean
+    private LogoutUseCase logout;
 
     @MockBean
     private RequestPasswordResetUseCase requestPasswordReset;

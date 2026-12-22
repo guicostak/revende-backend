@@ -53,6 +53,7 @@ apontam para ele.
 | POST | `/api/auth/register` | público | Cria conta (retorna JWT) |
 | POST | `/api/auth/login` | público | Login (retorna JWT) |
 | POST | `/api/auth/refresh` | público | Troca o refresh token por uma sessão nova |
+| POST | `/api/auth/logout` | público | Revoga o refresh token desta sessão (sempre 204) |
 | POST | `/api/auth/forgot-password` | público | Envia link de redefinição de senha (sempre 204) |
 | POST | `/api/auth/reset-password` | público | Troca a senha com o token do link (204) |
 | GET | `/api/categorias` | público | Categorias de evento, na ordem de exibição |

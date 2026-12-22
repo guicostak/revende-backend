@@ -20,7 +20,11 @@ public class SessionIssuer {
     private final RefreshTokenRepositoryPort refreshTokens;
     private final JwtProperties jwtProperties;
 
-    public AuthenticatedUser issueFor(User user) {
+    /**
+     * Emite access token e refresh token. {@code persistent} é o "manter conectado": decide
+     * por quanto tempo o refresh token vale — e cada renovação repete a escolha.
+     */
+    public AuthenticatedUser issueFor(User user, boolean persistent) {
         Instant agora = Instant.now();
 
         String refreshTokenPuro = refreshTokenCodec.generate();
@@ -28,8 +32,10 @@ public class SessionIssuer {
         refreshTokens.save(RefreshToken.builder()
                 .userId(user.getId())
                 .tokenHash(refreshTokenCodec.hash(refreshTokenPuro))
-                .expiresAt(agora.plusMillis(jwtProperties.refreshExpirationMs()))
+                .expiresAt(agora.plusMillis(
+                        persistent ? jwtProperties.refreshExpirationMs() : jwtProperties.sessionRefreshExpirationMs()))
                 .createdAt(agora)
+                .persistent(persistent)
                 .build());
 
         return new AuthenticatedUser(

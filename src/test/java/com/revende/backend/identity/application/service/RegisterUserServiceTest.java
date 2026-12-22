@@ -3,6 +3,7 @@ package com.revende.backend.identity.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,7 +54,7 @@ class RegisterUserServiceTest {
             recebido.setId(42L);
             return recebido;
         });
-        when(sessionIssuer.issueFor(any(User.class))).thenAnswer(invocation -> {
+        when(sessionIssuer.issueFor(any(User.class), anyBoolean())).thenAnswer(invocation -> {
             User salvo = invocation.getArgument(0);
             return new AuthenticatedUser(
                     "token-jwt", "refresh-token", salvo.getId(), salvo.getName(), salvo.getEmail());
@@ -132,7 +133,7 @@ class RegisterUserServiceTest {
         assertThatThrownBy(() -> service.register(comando())).isInstanceOf(EmailAlreadyRegisteredException.class);
 
         verify(users, never()).save(any());
-        verify(sessionIssuer, never()).issueFor(any());
+        verify(sessionIssuer, never()).issueFor(any(), anyBoolean());
     }
 
     @Test

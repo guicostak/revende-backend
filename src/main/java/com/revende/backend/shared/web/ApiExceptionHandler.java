@@ -7,6 +7,7 @@ import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
 import com.revende.backend.identity.application.InvalidPasswordResetTokenException;
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
+import com.revende.backend.identity.application.TooManyLoginAttemptsException;
 import com.revende.backend.marketplace.application.EventAlreadyStartedException;
 import com.revende.backend.marketplace.application.ListingEventNotFoundException;
 import com.revende.backend.marketplace.application.ListingNotFoundException;
@@ -16,6 +17,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -59,6 +61,16 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnauthenticated(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED.value(), exception.getMessage()));
+    }
+
+    // Retry-After diz ao cliente quando tentar de novo; a mensagem diz à pessoa.
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<ErrorResponse> handleTooManyAttempts(TooManyLoginAttemptsException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(
+                        HttpHeaders.RETRY_AFTER,
+                        String.valueOf(Math.max(1, exception.getRetryAfter().toSeconds())))
+                .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), exception.getMessage()));
     }
 
     // 400, não 401: quem chama não está autenticando, está usando um link que não serve mais.

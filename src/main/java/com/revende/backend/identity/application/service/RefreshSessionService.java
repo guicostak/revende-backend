@@ -50,7 +50,7 @@ public class RefreshSessionService implements RefreshSessionUseCase {
             throw reusoDetectado(guardado.getUserId(), agora);
         }
 
-        return sessionIssuer.issueFor(user);
+        return sessionIssuer.issueFor(user, guardado.isPersistent());
     }
 
     private InvalidRefreshTokenException reusoDetectado(Long userId, Instant momento) {
