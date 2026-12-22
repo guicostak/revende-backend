@@ -16,30 +16,31 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Dia de hoje em São Paulo, à meia-noite: a base para "daqui a N dias, às HH:MM".
 WITH base AS (SELECT date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AS dia)
-INSERT INTO events (id, name, description, starts_at, venue, city, category, image_url, created_by, created_at)
+INSERT INTO events (id, name, description, starts_at, venue, city, category, categoria_id, image_url, created_by, created_at)
 SELECT v.id, v.name, v.description,
        (base.dia + v.quando) AT TIME ZONE 'America/Sao_Paulo',
-       v.venue, v.city, v.category, v.image_url, 9001, now()
+       v.venue, v.city, c.nome, c.id, v.image_url, 9001, now()
 FROM base, (VALUES
     (9001, 'Festival Sons do Verão', 'Dois palcos, doze atrações e pôr do sol no autódromo. Abertura dos portões às 14h.',
-           interval '1 day 16 hours', 'Autódromo de Interlagos', 'São Paulo', 'Festival', 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1600&q=80&auto=format&fit=crop'),
+           interval '1 day 16 hours', 'Autódromo de Interlagos', 'São Paulo', 'festivais', 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1600&q=80&auto=format&fit=crop'),
     (9002, 'Noite de Rock Nacional', 'Três bandas que marcaram os anos 2000 dividem o palco numa noite só.',
-           interval '3 days 21 hours', 'Jeunesse Arena', 'Rio de Janeiro', 'Show', 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1600&q=80&auto=format&fit=crop'),
+           interval '3 days 21 hours', 'Jeunesse Arena', 'Rio de Janeiro', 'shows', 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1600&q=80&auto=format&fit=crop'),
     (9003, 'Samba de Roda na Lapa', NULL,
-           interval '6 days 22 hours', 'Circo Voador', 'Rio de Janeiro', 'Show', NULL),
+           interval '6 days 22 hours', 'Circo Voador', 'Rio de Janeiro', 'shows', NULL),
     (9004, 'Turnê Acústica Lua Nova', 'Voz, violão e as canções do disco novo, num formato intimista.',
-           interval '12 days 20 hours', 'Sesc Palladium', 'Belo Horizonte', 'Show', 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1600&q=80&auto=format&fit=crop'),
+           interval '12 days 20 hours', 'Sesc Palladium', 'Belo Horizonte', 'shows', 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1600&q=80&auto=format&fit=crop'),
     (9005, 'O Fantasma do Teatro', 'Musical com orquestra ao vivo. Classificação 12 anos.',
-           interval '20 days 20 hours 30 minutes', 'Teatro Renault', 'São Paulo', 'Teatro', 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=1600&q=80&auto=format&fit=crop'),
+           interval '20 days 20 hours 30 minutes', 'Teatro Renault', 'São Paulo', 'teatro', 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=1600&q=80&auto=format&fit=crop'),
     (9006, 'Eletrônica ao Amanhecer', 'Seis horas de pista, do pôr do sol ao nascer do sol.',
-           interval '27 days 23 hours', 'Arena Jurerê', 'Florianópolis', 'Festa', 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1600&q=80&auto=format&fit=crop'),
+           interval '27 days 23 hours', 'Arena Jurerê', 'Florianópolis', 'festas', 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1600&q=80&auto=format&fit=crop'),
     (9007, 'Rindo da Crise', 'Stand-up com quatro comediantes. Contém palavrões.',
-           interval '40 days 20 hours', 'Teatro Guaíra', 'Curitiba', 'Comédia', NULL),
+           interval '40 days 20 hours', 'Teatro Guaíra', 'Curitiba', 'stand-up', NULL),
     (9008, 'Trilhas de Cinema', 'Orquestra sinfônica interpreta trilhas sonoras clássicas do cinema.',
-           interval '55 days 19 hours', 'Sala São Paulo', 'São Paulo', 'Concerto', NULL),
+           interval '55 days 19 hours', 'Sala São Paulo', 'São Paulo', 'shows', NULL),
     (9009, 'Festival de Inverno', 'Evento que já passou: tem anúncio, mas não pode aparecer na vitrine.',
-           interval '-10 days 18 hours', 'Parque Villa-Lobos', 'São Paulo', 'Festival', 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1600&q=80&auto=format&fit=crop')
-) AS v(id, name, description, quando, venue, city, category, image_url)
+           interval '-10 days 18 hours', 'Parque Villa-Lobos', 'São Paulo', 'festivais', 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=1600&q=80&auto=format&fit=crop')
+) AS v(id, name, description, quando, venue, city, categoria, image_url)
+JOIN categorias c ON c.slug = v.categoria
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO ticket_listings

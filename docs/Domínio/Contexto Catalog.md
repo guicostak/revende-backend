@@ -16,6 +16,7 @@ Fora: qualquer coisa sobre ingressos ou preço — isso é [[Contexto Marketplac
 ## Modelo
 
 - [[Evento]] — único agregado.
+- [[Categoria]] — dado de referência, lista curada.
 
 ## Regras
 

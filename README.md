@@ -49,10 +49,11 @@ apontam para ele.
 | POST | `/api/auth/refresh` | público | Troca o refresh token por uma sessão nova |
 | POST | `/api/auth/forgot-password` | público | Envia link de redefinição de senha (sempre 204) |
 | POST | `/api/auth/reset-password` | público | Troca a senha com o token do link (204) |
+| GET | `/api/categorias` | público | Categorias de evento, na ordem de exibição |
 | GET | `/api/events` | público | Eventos futuros, paginado (`?city=` `?name=`, somados) |
 | GET | `/api/events/{id}` | público | Detalhe do evento, inclusive passado |
 | POST | `/api/events` | JWT | Cria evento (data futura; registra quem criou) |
-| GET | `/api/listings` | público | Vitrine paginada: ativos de evento futuro (`?eventId=` `?city=` `?q=`; `?onePerEvent=true` deixa só o mais barato de cada evento, com `eventOfferCount`) |
+| GET | `/api/listings` | público | Vitrine paginada: ativos de evento futuro (`?eventId=` `?city=` `?q=` `?categoria=<slug>`; `?onePerEvent=true` deixa só o mais barato de cada evento, com `eventOfferCount`) |
 | GET | `/api/listings/cities` | público | Cidades com anúncio na vitrine |
 | GET | `/api/listings/{id}` | público | Detalhe do anúncio, em qualquer situação |
 | GET | `/api/listings/me` | JWT | Meus anúncios, paginado, em qualquer situação |

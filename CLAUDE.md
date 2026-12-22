@@ -146,7 +146,13 @@ pureza de framework.
 - `BigDecimal` para dinheiro — nunca `double`/`float`. Comparar com `compareTo`, não `equals`.
 - Um tipo público por arquivo. Nada de classes-container tipo `ListingDtos` com records dentro.
 - Sem números/strings mágicos: constante nomeada ou config.
-- Idioma: **código, tipos e nomes em inglês**; mensagens de erro ao usuário em português.
+- Idioma: **domínio em português, mecanismo em inglês** ([ADR-0006](docs/Decisões/ADR-0006%20Domínio%20em%20português.md)).
+  Entidade, tabela, coluna, caso de uso, exceção de negócio, rota e campo da API em português,
+  sem acento: `Anuncio`, `anuncios`, `ordem_exibicao`, `/api/categorias`. Papel técnico e
+  infraestrutura em inglês: `Controller`, `Service`, `Repository`, `UseCase`, `SecurityConfig`.
+  O nome junta os dois: `PublicarAnuncioService`. **Sem renomeação em massa**: o que já
+  existe em inglês (`Event`, `User`) fica, e só muda quando o agregado for remodelado por
+  outro motivo. A exceção é o banco: tabela nova ou remodelada sempre em português.
 
 ### 2.2 Camada web
 

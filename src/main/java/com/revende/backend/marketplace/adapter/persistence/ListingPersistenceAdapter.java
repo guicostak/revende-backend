@@ -47,6 +47,7 @@ public class ListingPersistenceAdapter implements ListingRepositoryPort, Listing
                 filter.eventId() == null ? ANY_EVENT : filter.eventId(),
                 filter.city() == null ? ANY_TEXT : filter.city(),
                 term,
+                filter.categoria() == null ? ANY_TEXT : filter.categoria(),
                 filter.onePerEvent(),
                 PageRequest.of(page.page(), page.size()));
         return toPage(rows, page);

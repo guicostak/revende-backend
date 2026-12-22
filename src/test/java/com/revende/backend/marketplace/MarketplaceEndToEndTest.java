@@ -1,7 +1,10 @@
 package com.revende.backend.marketplace;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -66,8 +69,8 @@ class MarketplaceEndToEndTest {
         String vendedora = registrar("Carla Dias", "carla@exemplo.com");
         String estranho = registrar("Davi Rocha", "davi@exemplo.com");
 
-        long eventoId = criarEvento(vendedora, "Festival das Águas", "Recife", "Festival");
-        long outroEventoId = criarEvento(vendedora, "Peça de Domingo", "Natal", "Teatro");
+        long eventoId = criarEvento(vendedora, "Festival das Águas", "Recife", "festivais");
+        long outroEventoId = criarEvento(vendedora, "Peça de Domingo", "Natal", "teatro");
 
         long anuncioId = publicar(vendedora, eventoId, "INTEIRA", 2)
                 .andExpect(status().isCreated())
@@ -147,6 +150,21 @@ class MarketplaceEndToEndTest {
     }
 
     @Test
+    void shouldServeTheCuratedCategoriesInDisplayOrderWithoutToken() throws Exception {
+        mockMvc.perform(get("/api/categorias"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("max-age=3600")))
+                .andExpect(jsonPath("$", hasSize(7)))
+                .andExpect(jsonPath("$[0].slug").value("shows"))
+                .andExpect(jsonPath("$[0].nome").value("Shows"))
+                .andExpect(jsonPath("$[2].slug").value("esportes"))
+                .andExpect(jsonPath("$[4].nome").value("Teatro e espetáculos"))
+                .andExpect(jsonPath("$[6].slug").value("infantil"))
+                .andExpect(jsonPath("$[*].slug", not(hasItem("concertos"))))
+                .andExpect(jsonPath("$[0].id").doesNotExist());
+    }
+
+    @Test
     void shouldGuardTheEdgesOfTheApi() throws Exception {
         String vendedor = registrar("Edu Prado", "edu@exemplo.com");
 
@@ -158,7 +176,7 @@ class MarketplaceEndToEndTest {
 
         publicar(vendedor, 999_999L, "INTEIRA", 1).andExpect(status().isNotFound());
 
-        long eventoId = criarEvento(vendedor, "Show de Ontem", "Manaus", "Show");
+        long eventoId = criarEvento(vendedor, "Show de Ontem", "Manaus", "shows");
         publicar(vendedor, eventoId, "CAMAROTE", 1)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value(containsString("INTEIRA, MEIA, VIP, BACKSTAGE")));
@@ -177,6 +195,51 @@ class MarketplaceEndToEndTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Sem token\"}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldLinkTheEventToOneCuratedCategoryAndRejectAnyOther() throws Exception {
+        String vendedor = registrar("Paula", "paula@example.com");
+
+        // O nome da categoria vai para o texto antigo, que a vitrine ainda lê.
+        long eventoId = criarEvento(vendedor, "Rindo à Toa", "Curitiba", "stand-up");
+        mockMvc.perform(get("/api/events/{id}", eventoId))
+                .andExpect(jsonPath("$.category").value("Stand-up"));
+
+        // A vitrine filtra pela categoria do evento, pelo slug — não pelo texto. Os testes
+        // desta classe dividem o banco: a checagem é "só daquela categoria", não uma contagem.
+        publicar(vendedor, eventoId, "INTEIRA", 1).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/listings").param("categoria", "stand-up"))
+                .andExpect(jsonPath("$.content[*].event.id", hasItem((int) eventoId)))
+                .andExpect(jsonPath("$.content[*].event.category", everyItem(is("Stand-up"))));
+        mockMvc.perform(get("/api/listings").param("categoria", "teatro"))
+                .andExpect(jsonPath("$.content[*].event.id", not(hasItem((int) eventoId))))
+                .andExpect(jsonPath("$.content[*].event.category", everyItem(is("Teatro e espetáculos"))));
+        mockMvc.perform(get("/api/listings").param("categoria", "nao-existe"))
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        String data = Instant.now().plus(10, ChronoUnit.DAYS).toString();
+        mockMvc.perform(post("/api/events")
+                        .header(HttpHeaders.AUTHORIZATION, vendedor)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"Fora da lista","date":"%s","venue":"Arena","city":"Curitiba","categoria":"rock"}
+                                """
+                                        .formatted(data)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.categoria").value("Escolha uma categoria da lista."));
+
+        mockMvc.perform(post("/api/events")
+                        .header(HttpHeaders.AUTHORIZATION, vendedor)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"Sem categoria","date":"%s","venue":"Arena","city":"Curitiba"}
+                                """
+                                        .formatted(data)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.categoria").value("Escolha a categoria."));
     }
 
     private String registrar(String nome, String email) throws Exception {
@@ -198,7 +261,7 @@ class MarketplaceEndToEndTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"name":"%s","date":"%s","venue":"Arena","city":"%s","category":"%s"}
+                                {"name":"%s","date":"%s","venue":"Arena","city":"%s","categoria":"%s"}
                                 """
                                         .formatted(nome, data, cidade, categoria)))
                 .andExpect(status().isCreated())

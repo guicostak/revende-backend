@@ -13,6 +13,7 @@ Uma ADR **nunca é editada depois de aceita** — é substituída por outra que 
 | 0002 | [[ADR-0002 JWT stateless sem refresh token]] | Aceita (com ressalva) | 2026-08-27 |
 | 0003 | [[ADR-0003 Cancelamento lógico de anúncio]] | Aceita | 2026-08-27 |
 | 0004 | [[ADR-0004 Vitrine como modelo de leitura]] | Aceita | 2026-12-21 |
+| 0006 | [[ADR-0006 Domínio em português]] | Aceita | 2026-12-22 |
 
 ## Decisões que faltam
 

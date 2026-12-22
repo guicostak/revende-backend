@@ -1,6 +1,7 @@
 package com.revende.backend.shared.web;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.revende.backend.catalog.application.CategoriaNaoEncontradaException;
 import com.revende.backend.catalog.application.EventNotFoundException;
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
@@ -36,6 +37,16 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.ofValidation(
                         HttpStatus.BAD_REQUEST.value(), "Alguns campos estão inválidos.", fields));
+    }
+
+    // Mesmo formato do erro de validação, para o formulário marcar o campo.
+    @ExceptionHandler(CategoriaNaoEncontradaException.class)
+    public ResponseEntity<ErrorResponse> handleCategoriaNaoEncontrada(CategoriaNaoEncontradaException exception) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.ofValidation(
+                        HttpStatus.BAD_REQUEST.value(),
+                        "Alguns campos estão inválidos.",
+                        Map.of("categoria", exception.getMessage())));
     }
 
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
