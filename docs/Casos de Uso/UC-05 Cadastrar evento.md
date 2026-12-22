@@ -11,7 +11,9 @@ poder anunciar ingressos dele.
 
 ## Fluxo principal
 
-1. Envia `name`, `date`, `venue`, `city` (obrigatórios) + `description`, `category`, `imageUrl`.
+1. Envia `name`, `date`, `venue`, `city`, `categoria` (obrigatórios) + `description`, `imageUrl`.
+   `categoria` é o slug de uma [[Categoria]]; fora da lista, 400 com `fields.categoria`.
+   `city` é o nome oficial do município, padronizado no front pela lista do IBGE.
 2. Sistema valida e grava.
 3. Responde **201** com o evento criado.
 

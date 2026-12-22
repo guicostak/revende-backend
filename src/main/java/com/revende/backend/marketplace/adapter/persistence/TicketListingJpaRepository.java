@@ -44,6 +44,7 @@ public interface TicketListingJpaRepository extends JpaRepository<TicketListing,
               AND e.starts_at > :after
               AND (:eventId = 0 OR l.event_id = :eventId)
               AND (:city = '' OR lower(e.city) = lower(:city))
+              AND (:categoria = '' OR e.categoria_id = (SELECT c.id FROM categorias c WHERE c.slug = :categoria))
               AND (:term = '' OR lower(e.name) LIKE :term OR lower(e.city) LIKE :term
                    OR lower(coalesce(e.category, '')) LIKE :term)
             """;
@@ -71,6 +72,7 @@ public interface TicketListingJpaRepository extends JpaRepository<TicketListing,
             @Param("eventId") long eventId,
             @Param("city") String city,
             @Param("term") String term,
+            @Param("categoria") String categoria,
             @Param("onePerEvent") boolean onePerEvent,
             Pageable pageable);
 

@@ -59,7 +59,7 @@ public class EventController {
                 request.date(),
                 request.venue(),
                 request.city(),
-                request.category(),
+                request.categoria(),
                 request.imageUrl()));
         return ResponseEntity.created(URI.create("/api/events/" + created.getId()))
                 .body(EventResponse.from(created));

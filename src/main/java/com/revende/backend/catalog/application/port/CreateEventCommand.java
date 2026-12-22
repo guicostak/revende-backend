@@ -9,5 +9,5 @@ public record CreateEventCommand(
         Instant startsAt,
         String venue,
         String city,
-        String category,
+        String categoriaSlug,
         String imageUrl) {}

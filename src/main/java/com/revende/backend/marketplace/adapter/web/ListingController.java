@@ -49,11 +49,12 @@ public class ListingController {
             @RequestParam(required = false) Long eventId,
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String categoria,
             @RequestParam(defaultValue = "false") boolean onePerEvent,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
         return listActive
-                .listActive(new ListingFilter(eventId, city, q, onePerEvent), PageQuery.of(page, size))
+                .listActive(new ListingFilter(eventId, city, q, categoria, onePerEvent), PageQuery.of(page, size))
                 .map(ListingResponse::from);
     }
 

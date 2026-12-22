@@ -33,7 +33,12 @@ public class SecurityConfig {
     // Vitrine pública, rota a rota. `{id:\\d+}` só casa número: `/api/listings/me` nunca cai
     // aqui por acidente, e segue exigindo token (o furo de UC-08 na v1).
     private static final String[] PUBLIC_READ_ROUTES = {
-        "/api/events", "/api/events/{id}", "/api/listings", "/api/listings/cities", "/api/listings/{id:\\d+}"
+        "/api/categorias",
+        "/api/events",
+        "/api/events/{id}",
+        "/api/listings",
+        "/api/listings/cities",
+        "/api/listings/{id:\\d+}"
     };
 
     @Bean

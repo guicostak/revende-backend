@@ -39,8 +39,12 @@ public class Event {
     @Column(nullable = false, length = 100)
     private String city;
 
+    /** Nome da categoria, mantido enquanto a vitrine lê dele. A fonte é `categoriaId`. */
     @Column(length = 60)
     private String category;
+
+    @Column(name = "categoria_id")
+    private Long categoriaId;
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
