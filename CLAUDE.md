@@ -19,8 +19,8 @@ Abra a **raiz do projeto** como vault (a config já está em `.obsidian/`).
 |---|---|
 | Visão geral e mapa | [docs/Home.md](docs/Home.md) · `docs/Revende.canvas` |
 | Vocabulário do projeto | [docs/Glossário.md](docs/Glossário.md) |
-| Regras de negócio (RN-001…014) | [docs/Regras/](docs/Regras/Índice%20de%20Regras.md) |
-| Casos de uso (UC-01…11) | [docs/Casos de Uso/](docs/Casos%20de%20Uso/Índice%20de%20Casos%20de%20Uso.md) |
+| Regras de negócio (RN-001…015) | [docs/Regras/](docs/Regras/Índice%20de%20Regras.md) |
+| Casos de uso (UC-01…13) | [docs/Casos de Uso/](docs/Casos%20de%20Uso/Índice%20de%20Casos%20de%20Uso.md) |
 | Decisões estruturais (ADRs) | [docs/Decisões/](docs/Decisões/Índice%20de%20Decisões.md) |
 | O que não foi decidido | [docs/Perguntas em Aberto.md](docs/Perguntas%20em%20Aberto.md) |
 

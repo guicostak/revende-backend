@@ -2,6 +2,7 @@ package com.revende.backend.identity.adapter.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -12,12 +13,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
+import com.revende.backend.identity.application.InvalidPasswordResetTokenException;
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
 import com.revende.backend.identity.application.port.AuthenticatedUser;
 import com.revende.backend.identity.application.port.LoginUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserCommand;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
+import com.revende.backend.identity.application.port.RequestPasswordResetUseCase;
+import com.revende.backend.identity.application.port.ResetPasswordUseCase;
 import com.revende.backend.shared.security.ActiveUserCache;
 import com.revende.backend.shared.security.SecurityConfig;
 import com.revende.backend.shared.web.ApiExceptionHandler;
@@ -65,6 +69,12 @@ class AuthControllerTest {
 
     @MockBean
     private RefreshSessionUseCase refreshSession;
+
+    @MockBean
+    private RequestPasswordResetUseCase requestPasswordReset;
+
+    @MockBean
+    private ResetPasswordUseCase resetPassword;
 
     // O SecurityConfig importado arrasta o filtro JWT, que depende do cache. Este teste é
     // sobre a borda HTTP, não sobre validação de token — o mock existe para o contexto
@@ -232,6 +242,82 @@ class AuthControllerTest {
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Sessão expirada. Entre novamente."));
+    }
+
+    // ---------- recuperação de senha ----------
+
+    @Test
+    void shouldReturn204ForForgotPasswordWhateverTheEmail() throws Exception {
+        mockMvc.perform(
+                        post("/api/auth/forgot-password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {"email":"ninguem@exemplo.com"}
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(requestPasswordReset).requestReset("ninguem@exemplo.com");
+    }
+
+    @Test
+    void shouldReturn400WhenForgotPasswordEmailIsMalformed() throws Exception {
+        mockMvc.perform(
+                        post("/api/auth/forgot-password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {"email":"nao-e-email"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.email").exists());
+
+        verify(requestPasswordReset, never()).requestReset(anyString());
+    }
+
+    @Test
+    void shouldReturn204WhenPasswordIsReset() throws Exception {
+        mockMvc.perform(
+                        post("/api/auth/reset-password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {"token":"token-puro","password":"senhaNova1"}
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(resetPassword).resetPassword(any());
+    }
+
+    @Test
+    void shouldReturn400WhenNewPasswordIsTooShort() throws Exception {
+        mockMvc.perform(
+                        post("/api/auth/reset-password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {"token":"token-puro","password":"12345"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.password").exists());
+
+        verify(resetPassword, never()).resetPassword(any());
+    }
+
+    @Test
+    void shouldReturn400WithMessageWhenResetLinkIsInvalid() throws Exception {
+        doThrow(new InvalidPasswordResetTokenException()).when(resetPassword).resetPassword(any());
+
+        mockMvc.perform(
+                        post("/api/auth/reset-password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
+                                {"token":"vencido","password":"senhaNova1"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(
+                        jsonPath("$.message").value("Este link de redefinição é inválido ou expirou. Peça um novo."));
     }
 
     // ---------- rotas públicas ----------

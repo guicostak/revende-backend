@@ -1,15 +1,20 @@
 package com.revende.backend.identity.adapter.web;
 
 import com.revende.backend.identity.adapter.web.dto.AuthResponse;
+import com.revende.backend.identity.adapter.web.dto.ForgotPasswordRequest;
 import com.revende.backend.identity.adapter.web.dto.LoginRequest;
 import com.revende.backend.identity.adapter.web.dto.RefreshRequest;
 import com.revende.backend.identity.adapter.web.dto.RegisterRequest;
+import com.revende.backend.identity.adapter.web.dto.ResetPasswordRequest;
 import com.revende.backend.identity.application.port.AuthenticatedUser;
 import com.revende.backend.identity.application.port.LoginCommand;
 import com.revende.backend.identity.application.port.LoginUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserCommand;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
+import com.revende.backend.identity.application.port.RequestPasswordResetUseCase;
+import com.revende.backend.identity.application.port.ResetPasswordCommand;
+import com.revende.backend.identity.application.port.ResetPasswordUseCase;
 import jakarta.validation.Valid;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +32,8 @@ public class AuthController {
     private final RegisterUserUseCase registerUser;
     private final LoginUseCase login;
     private final RefreshSessionUseCase refreshSession;
+    private final RequestPasswordResetUseCase requestPasswordReset;
+    private final ResetPasswordUseCase resetPassword;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -44,5 +51,18 @@ public class AuthController {
     @PostMapping("/refresh")
     public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
         return AuthResponse.from(refreshSession.refresh(request.refreshToken()));
+    }
+
+    /** Sempre 204: a resposta não pode revelar se o e-mail tem conta. */
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        requestPasswordReset.requestReset(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        resetPassword.resetPassword(new ResetPasswordCommand(request.token(), request.password()));
+        return ResponseEntity.noContent().build();
     }
 }

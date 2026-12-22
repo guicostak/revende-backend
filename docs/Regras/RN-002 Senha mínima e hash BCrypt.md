@@ -22,7 +22,7 @@ A comparação no login é feita pelo `AuthenticationManager`, nunca manualmente
 ## Furos
 
 - 6 caracteres é fraco. Não há checagem de senha vazada nem de complexidade.
-- Não há troca de senha, recuperação, nem expiração.
+- Não há troca de senha logado nem expiração. A recuperação existe: [[RN-015 Recuperação de senha por link de uso único]].
 - `LoginRequest.password` só exige `@NotBlank` — correto: a regra de força vale no cadastro.
 
 ## Invariantes
