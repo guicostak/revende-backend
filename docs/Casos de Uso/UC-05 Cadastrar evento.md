@@ -44,3 +44,9 @@ provisório e não construa nada que dependa de catálogo confiável.
 
 sem token → 401 · payload mínimo válido → 201 · campo obrigatório ausente → 400 ·
 (quando a regra existir) usuário sem papel → 403.
+
+## Na v2 (2026-12-21)
+
+Implementado com o mínimo enquanto [[RN-010 Quem pode cadastrar evento]] não é decidida:
+qualquer conta cadastra, mas a **autoria fica gravada** (`created_by`). A data precisa ser
+**futura** (400). Imagem só por link `https`. Duplicata continua passando.

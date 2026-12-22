@@ -35,3 +35,9 @@ mas vale documentar como decisão consciente.
 ## Testes
 
 id existente → 200 · id inexistente → 404 com mensagem · id inválido → 400.
+
+## Na v2 (2026-12-21)
+
+Implementado. Id não numérico responde **400**; inexistente, **404**. Evento passado
+responde 200 — link compartilhado não morre. A resposta segue sem os anúncios
+(decisão mantida: duas chamadas, contextos separados).

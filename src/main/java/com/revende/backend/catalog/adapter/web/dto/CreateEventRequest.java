@@ -1,0 +1,21 @@
+package com.revende.backend.catalog.adapter.web.dto;
+
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.time.Instant;
+
+public record CreateEventRequest(
+        @NotBlank(message = "Informe o nome do evento.") @Size(max = 160, message = "Use até 160 caracteres.")
+                String name,
+        @Size(max = 2000, message = "Use até 2000 caracteres.") String description,
+        @NotNull(message = "Informe a data do evento.") @Future(message = "A data do evento precisa ser futura.")
+                Instant date,
+        @NotBlank(message = "Informe o local.") @Size(max = 160, message = "Use até 160 caracteres.") String venue,
+        @NotBlank(message = "Informe a cidade.") @Size(max = 100, message = "Use até 100 caracteres.") String city,
+        @Size(max = 60, message = "Use até 60 caracteres.") String category,
+        @Size(max = 500, message = "Use até 500 caracteres.")
+                @Pattern(regexp = "^(https://.+)?$", message = "A imagem precisa ser um endereço https.")
+                String imageUrl) {}

@@ -52,3 +52,9 @@ Ver [[CLAUDE]] §2.3 e [[Dívidas Técnicas]].
 
 publicação válida → 201 e status `ATIVO` · evento inexistente → 404 · preço negativo → 400 ·
 sem token → 401 · o vendedor gravado é **o do token**, nunca um id vindo do corpo.
+
+## Na v2 (2026-12-21)
+
+Implementado. Vendedor vem **só do token**. Evento inexistente → **404**; evento que já
+começou → **409**. `ticketType` inválido → **400** listando os valores aceitos. Quantidade
+de 1 a 20. Transação explícita no caso de uso.

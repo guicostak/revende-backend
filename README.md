@@ -1,22 +1,25 @@
 # Revende · Backend
 
 API REST do **Revende**, um marketplace de revenda de ingressos (estilo Sympla).
-Spring Boot 3 · Java 21 · Maven · Spring Security (JWT) · JPA · H2 (PostgreSQL opcional).
+Spring Boot 3 · Java 21 · Maven · Spring Security (JWT) · JPA · PostgreSQL · Flyway.
 
 ## Rodando
 
-Requer **Java 21** e **Maven**.
+Requer **Java 21**, **Maven** e Docker (para o Postgres local).
 
 ```bash
-cd revende-backend
-mvn spring-boot:run
+docker compose up -d db mail                         # Postgres e Mailpit
+mvn spring-boot:run -Dspring-boot.run.profiles=local # API em http://localhost:8080
 ```
 
-API em `http://localhost:8080`. O banco H2 sobe **vazio** a cada start:
+O perfil `local` carrega **dados de exemplo** (`db/seed`): quatro vendedores, nove eventos
+(um já passado, metade com foto) e quinze anúncios em todas as situações. Ninguém entra
+como esses vendedores — crie sua própria conta em `POST /api/auth/register`. As datas são
+relativas ao dia em que o banco foi criado; para renovar, recrie o volume
+(`docker compose down -v`). Produção e testes nunca leem essa pasta.
 
 > **Segredo JWT:** em produção defina `REVENDE_JWT_SECRET` (≥ 32 bytes). Sem a variável,
 > a aplicação usa um valor padrão **apenas para desenvolvimento**.
-crie sua conta em `POST /api/auth/register` e um evento em `POST /api/events`.
 
 ## E-mail (recuperação de senha)
 
@@ -46,35 +49,34 @@ apontam para ele.
 | POST | `/api/auth/refresh` | público | Troca o refresh token por uma sessão nova |
 | POST | `/api/auth/forgot-password` | público | Envia link de redefinição de senha (sempre 204) |
 | POST | `/api/auth/reset-password` | público | Troca a senha com o token do link (204) |
-| GET | `/api/events` | público | Lista eventos (`?city=` `?name=`) |
-| GET | `/api/events/{id}` | público | Detalhe do evento |
-| POST | `/api/events` | JWT | Cria evento |
-| GET | `/api/listings` | público | Lista anúncios ativos (`?eventId=`) |
-| GET | `/api/listings/{id}` | público | Detalhe do anúncio |
-| GET | `/api/listings/me` | JWT | Meus anúncios |
+| GET | `/api/events` | público | Eventos futuros, paginado (`?city=` `?name=`, somados) |
+| GET | `/api/events/{id}` | público | Detalhe do evento, inclusive passado |
+| POST | `/api/events` | JWT | Cria evento (data futura; registra quem criou) |
+| GET | `/api/listings` | público | Vitrine paginada: ativos de evento futuro (`?eventId=` `?city=` `?q=`; `?onePerEvent=true` deixa só o mais barato de cada evento, com `eventOfferCount`) |
+| GET | `/api/listings/cities` | público | Cidades com anúncio na vitrine |
+| GET | `/api/listings/{id}` | público | Detalhe do anúncio, em qualquer situação |
+| GET | `/api/listings/me` | JWT | Meus anúncios, paginado, em qualquer situação |
 | POST | `/api/listings` | JWT | Publica ingresso para revenda |
 | PATCH | `/api/listings/{id}/sold` | JWT (dono) | Marca como vendido |
 | DELETE | `/api/listings/{id}` | JWT (dono) | Cancela anúncio |
 
 Envie o token em `Authorization: Bearer <token>`.
 
+Toda lista pública é paginada: `?page=` (a partir de 0) e `?size=` (padrão 24, máximo 60).
+A resposta é `{ content, page, size, totalElements, totalPages }`, com ordenação fixa
+definida pela API — data do evento, depois preço.
+
 ## Estrutura
+
+Hexagonal, um pacote por contexto — ver `CLAUDE.md` §1.
 
 ```
 com.revende.backend
-├── config       SecurityConfig
-├── controller   Auth/Event/Listing controllers
-├── dto          records de request/response
-├── model        User, Event, TicketListing, enums
-├── repository   Spring Data JPA
-├── security     JwtService, JwtAuthFilter, UserDetailsService
-├── service      regras de negócio
-└── exception    NotFoundException, GlobalExceptionHandler
+├── identity      contas, sessão e recuperação de senha
+├── catalog       eventos
+├── marketplace   anúncios de ingresso
+└── shared        segurança, paginação, relógio e contrato de erro
 ```
-
-## PostgreSQL (opcional)
-
-No `application.yml`, comente o bloco H2 e descomente o bloco PostgreSQL.
 
 ## Próximos passos sugeridos
 
@@ -82,4 +84,4 @@ No `application.yml`, comente o bloco H2 e descomente o bloco PostgreSQL.
 - Pagamento (Pix / cartão)
 - Upload de imagem do evento
 - Avaliações de vendedor
-- Paginação e filtros avançados (data, categoria, faixa de preço)
+- Filtros avançados (data, categoria, faixa de preço)

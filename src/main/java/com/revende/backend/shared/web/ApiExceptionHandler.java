@@ -1,18 +1,28 @@
 package com.revende.backend.shared.web;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.revende.backend.catalog.application.EventNotFoundException;
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
 import com.revende.backend.identity.application.InvalidPasswordResetTokenException;
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
+import com.revende.backend.marketplace.application.EventAlreadyStartedException;
+import com.revende.backend.marketplace.application.ListingEventNotFoundException;
+import com.revende.backend.marketplace.application.ListingNotFoundException;
+import com.revende.backend.marketplace.model.ListingNotActiveException;
+import com.revende.backend.marketplace.model.NotListingOwnerException;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -45,6 +55,51 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalidResetToken(InvalidPasswordResetTokenException exception) {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler({EventNotFoundException.class, ListingNotFoundException.class, ListingEventNotFoundException.class
+    })
+    public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(HttpStatus.NOT_FOUND.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(NotListingOwnerException.class)
+    public ResponseEntity<ErrorResponse> handleNotOwner(NotListingOwnerException exception) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorResponse.of(HttpStatus.FORBIDDEN.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler({ListingNotActiveException.class, EventAlreadyStartedException.class})
+    public ResponseEntity<ErrorResponse> handleStateConflict(RuntimeException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), exception.getMessage()));
+    }
+
+    // `/api/events/abc`: sem isto, o id que não é número virava 500.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(
+                        HttpStatus.BAD_REQUEST.value(), "Valor inválido para '" + exception.getName() + "'."));
+    }
+
+    // Corpo ilegível ou enum desconhecido. Para enum, a resposta diz o que é aceito.
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadable(HttpMessageNotReadableException exception) {
+        String message = "Não foi possível ler os dados enviados.";
+        if (exception.getCause() instanceof InvalidFormatException format
+                && format.getTargetType() != null
+                && format.getTargetType().isEnum()) {
+            message = "Valor inválido. Aceitos: "
+                    + String.join(
+                            ", ",
+                            Arrays.stream(format.getTargetType().getEnumConstants())
+                                    .map(Object::toString)
+                                    .toList())
+                    + ".";
+        }
+        return ResponseEntity.badRequest().body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), message));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
