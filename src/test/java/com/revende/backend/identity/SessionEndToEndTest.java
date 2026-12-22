@@ -161,7 +161,7 @@ class SessionEndToEndTest {
         entrar("alvo@exemplo.com", SENHA, null, "198.51.100.9")
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Espere 15 minutos")));
+                .andExpect(jsonPath("$.message").value("Muitas tentativas de entrar. Tente novamente mais tarde."));
 
         // A dona da conta, de outro lugar, entra normalmente.
         entrar("alvo@exemplo.com", SENHA, null, "203.0.113.50").andExpect(status().isOk());

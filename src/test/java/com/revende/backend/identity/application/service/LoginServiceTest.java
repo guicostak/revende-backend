@@ -143,7 +143,10 @@ class LoginServiceTest {
         // Bloqueado, nem a senha certa entra — senão o bloqueio só atrasaria quem adivinha.
         assertThatThrownBy(() -> service.login(new LoginCommand(" ANA@exemplo.com", "senha123", false, "203.0.113.7")))
                 .isInstanceOf(TooManyLoginAttemptsException.class)
-                .hasMessageContaining("9 minutos");
+                // Sem cronômetro na mensagem: o tempo vai só no Retry-After.
+                .hasMessage("Muitas tentativas de entrar. Tente novamente mais tarde.")
+                .extracting("retryAfter")
+                .isEqualTo(Duration.ofMinutes(9));
 
         verify(passwordHasher, never()).matches(anyString(), anyString());
     }

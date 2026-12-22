@@ -29,7 +29,9 @@ public class LoginService implements LoginUseCase {
     private final LoginAttemptsPort attempts;
 
     @Override
-    @Transactional
+    // Senha errada não desfaz a transação: é nela que a falha fica gravada. Sem isto, o
+    // rollback apagaria a contagem e o limite de tentativas nunca chegaria a bloquear.
+    @Transactional(noRollbackFor = InvalidCredentialsException.class)
     public AuthenticatedUser login(LoginCommand command) {
         String email = EmailNormalizer.normalize(command.email());
         // Chave por e-mail e origem juntos: só por e-mail, qualquer um trancaria a conta de

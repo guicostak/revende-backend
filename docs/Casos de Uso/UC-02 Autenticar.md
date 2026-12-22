@@ -41,15 +41,23 @@ continua valendo até vencer (no máximo 1 h): não é revogável, por isso é c
 | Situação | Resposta |
 |---|---|
 | Senha errada, e-mail sem conta ou conta bloqueada | **401**, a mesma mensagem nos três — não revela se o e-mail tem conta |
-| 5 senhas erradas do mesmo e-mail e IP em 15 min | **429** com `Retry-After` |
+| 5 senhas erradas do mesmo e-mail e IP em 15 min | **429** "Muitas tentativas de entrar. Tente novamente mais tarde.", com `Retry-After` |
 | Campo em branco | **400** com `fields` |
 
 ## Limite de tentativas
 
 Por **e-mail + IP**, não só por e-mail: só por e-mail, qualquer um trancaria a conta de outra
-pessoa errando a senha dela de propósito. A contagem é em memória (`InMemoryLoginAttempts`),
-o que basta com uma instância só; com mais de uma, vai para banco ou Redis. O IP vem do
-`X-Forwarded-For` lido pelo Tomcat (`server.forward-headers-strategy: native`).
+pessoa errando a senha dela de propósito. O IP vem do `X-Forwarded-For` lido pelo Tomcat
+(`server.forward-headers-strategy: native`).
+
+A contagem fica no banco, na tabela `login_failures` (`LoginAttemptsPersistenceAdapter`):
+sobrevive a reinício — no Render, a cada 15 minutos parado — e vale igual para todas as
+instâncias. Guarda só o SHA-256 da chave e a hora, não o e-mail nem o IP. As falhas
+vencidas saem a cada falha nova; não há tarefa agendada.
+
+A mensagem não diz quanto falta nem sugere redefinir a senha: "tente novamente mais tarde"
+basta para quem esqueceu, e quem está adivinhando não ganha cronômetro. O tempo vai só no
+`Retry-After`.
 
 ## Senha e os 72 bytes
 
@@ -62,4 +70,4 @@ O BCrypt só lê os primeiros 72 **bytes**. Cadastro e redefinição recusam sen
 
 ## Testes
 
-`LoginServiceTest`, `InMemoryLoginAttemptsTest`, `SessionEndToEndTest`.
+`LoginServiceTest`, `LoginAttemptsPersistenceAdapterTest`, `SessionEndToEndTest`.
