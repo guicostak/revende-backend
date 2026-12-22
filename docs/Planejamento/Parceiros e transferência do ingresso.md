@@ -13,11 +13,19 @@ onde o ingresso troca de titular e, quando houver integração, onde revalidá-l
 A decisão de fundo está em [[ADR-0007 Eventos de parceiros como cópia sincronizada]],
 revista com esta nota.
 
-**O que já existe:** a tabela `parceiros` com a lista de esboço, `events.parceiro_id` (ainda
-nulo, passo 1 de 3 do §3.5 do CLAUDE.md) e `events.transferencia_permitida` — migração
-`V11__cria_parceiros`. Os eventos de demonstração e de exemplo local já apontam para um
-parceiro. **O que falta:** a API expor os parceiros, a criação de evento exigir um, o
-anúncio ser recusado sem parceiro ativo e, por fim, o `NOT NULL`.
+**O que já existe:**
+- a tabela `parceiros` com a lista de esboço, `events.parceiro_id` e
+  `events.transferencia_permitida` (migração `V11__cria_parceiros`);
+- `GET /api/parceiros`, só com os que aceitam revenda;
+- a criação de evento exige o parceiro (400 com `fields.parceiro` fora da lista), e o
+  evento devolve `parceiro` e `aceitaAnuncio`;
+- o anúncio é recusado (409) em evento sem parceiro que aceite revenda ou com a troca
+  proibida pelo organizador;
+- o `/anunciar` do front pede a plataforma ao criar evento e avisa, antes do envio, quando
+  o evento escolhido não aceita anúncio.
+
+**O que falta:** o `NOT NULL` em `events.parceiro_id` (passo 3 de 3 do §3.5 do CLAUDE.md),
+depois que os eventos de produção sem parceiro forem resolvidos.
 
 ## 1. Por que o parceiro é obrigatório
 

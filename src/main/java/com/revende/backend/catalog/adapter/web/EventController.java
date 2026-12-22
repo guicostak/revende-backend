@@ -2,17 +2,21 @@ package com.revende.backend.catalog.adapter.web;
 
 import com.revende.backend.catalog.adapter.web.dto.CreateEventRequest;
 import com.revende.backend.catalog.adapter.web.dto.EventResponse;
+import com.revende.backend.catalog.application.port.ConsultarParceirosUseCase;
 import com.revende.backend.catalog.application.port.CreateEventCommand;
 import com.revende.backend.catalog.application.port.CreateEventUseCase;
 import com.revende.backend.catalog.application.port.EventFilter;
 import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
 import com.revende.backend.catalog.entity.Event;
+import com.revende.backend.catalog.entity.Parceiro;
 import com.revende.backend.shared.pagination.PageQuery;
 import com.revende.backend.shared.pagination.PageResult;
 import com.revende.backend.shared.security.AuthenticatedPrincipal;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.Map;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,6 +36,7 @@ public class EventController {
     private final ListEventsUseCase listEvents;
     private final GetEventUseCase getEvent;
     private final CreateEventUseCase createEvent;
+    private final ConsultarParceirosUseCase parceiros;
 
     @GetMapping
     public PageResult<EventResponse> list(
@@ -41,12 +46,12 @@ public class EventController {
             @RequestParam(required = false) Integer size) {
         return listEvents
                 .listUpcoming(new EventFilter(city, name), PageQuery.of(page, size))
-                .map(EventResponse::from);
+                .map(comParceiro(parceiros.buscarTodosPorId()));
     }
 
     @GetMapping("/{id}")
     public EventResponse get(@PathVariable Long id) {
-        return EventResponse.from(getEvent.get(id));
+        return comParceiro(parceiros.buscarTodosPorId()).apply(getEvent.get(id));
     }
 
     @PostMapping
@@ -60,8 +65,15 @@ public class EventController {
                 request.venue(),
                 request.city(),
                 request.categoria(),
+                request.parceiro(),
                 request.imageUrl()));
         return ResponseEntity.created(URI.create("/api/events/" + created.getId()))
-                .body(EventResponse.from(created));
+                .body(comParceiro(parceiros.buscarTodosPorId()).apply(created));
+    }
+
+    // Os parceiros são poucos e vêm numa consulta só: nada de uma por evento da página.
+    private static Function<Event, EventResponse> comParceiro(Map<Long, Parceiro> parceirosPorId) {
+        return event -> EventResponse.from(
+                event, event.getParceiroId() == null ? null : parceirosPorId.get(event.getParceiroId()));
     }
 }

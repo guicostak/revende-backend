@@ -17,6 +17,9 @@ public record CreateEventRequest(
         @NotBlank(message = "Informe a cidade.") @Size(max = 100, message = "Use até 100 caracteres.") String city,
         @NotBlank(message = "Escolha a categoria.") @Size(max = 40, message = "Escolha uma categoria da lista.")
                 String categoria,
+        @NotBlank(message = "Escolha a plataforma do ingresso.")
+                @Size(max = 40, message = "Escolha uma plataforma da lista.")
+                String parceiro,
         @Size(max = 500, message = "Use até 500 caracteres.")
                 @Pattern(regexp = "^(https://.+)?$", message = "A imagem precisa ser um endereço https.")
                 String imageUrl) {}

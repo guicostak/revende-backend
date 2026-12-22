@@ -10,4 +10,5 @@ public record CreateEventCommand(
         String venue,
         String city,
         String categoriaSlug,
+        String parceiroSlug,
         String imageUrl) {}

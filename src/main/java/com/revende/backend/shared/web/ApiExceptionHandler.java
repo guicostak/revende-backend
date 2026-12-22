@@ -3,12 +3,14 @@ package com.revende.backend.shared.web;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.revende.backend.catalog.application.CategoriaNaoEncontradaException;
 import com.revende.backend.catalog.application.EventNotFoundException;
+import com.revende.backend.catalog.application.ParceiroNaoEncontradoException;
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
 import com.revende.backend.identity.application.InvalidPasswordResetTokenException;
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
 import com.revende.backend.identity.application.TooManyLoginAttemptsException;
 import com.revende.backend.marketplace.application.EventAlreadyStartedException;
+import com.revende.backend.marketplace.application.EventoSemRevendaException;
 import com.revende.backend.marketplace.application.ListingEventNotFoundException;
 import com.revende.backend.marketplace.application.ListingNotFoundException;
 import com.revende.backend.marketplace.model.ListingNotActiveException;
@@ -49,6 +51,15 @@ public class ApiExceptionHandler {
                         HttpStatus.BAD_REQUEST.value(),
                         "Alguns campos estão inválidos.",
                         Map.of("categoria", exception.getMessage())));
+    }
+
+    @ExceptionHandler(ParceiroNaoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> handleParceiroNaoEncontrado(ParceiroNaoEncontradoException exception) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.ofValidation(
+                        HttpStatus.BAD_REQUEST.value(),
+                        "Alguns campos estão inválidos.",
+                        Map.of("parceiro", exception.getMessage())));
     }
 
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
@@ -93,7 +104,11 @@ public class ApiExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.FORBIDDEN.value(), exception.getMessage()));
     }
 
-    @ExceptionHandler({ListingNotActiveException.class, EventAlreadyStartedException.class})
+    @ExceptionHandler({
+        ListingNotActiveException.class,
+        EventAlreadyStartedException.class,
+        EventoSemRevendaException.class
+    })
     public ResponseEntity<ErrorResponse> handleStateConflict(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), exception.getMessage()));

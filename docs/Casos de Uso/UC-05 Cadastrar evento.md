@@ -11,8 +11,11 @@ poder anunciar ingressos dele.
 
 ## Fluxo principal
 
-1. Envia `name`, `date`, `venue`, `city`, `categoria` (obrigatórios) + `description`, `imageUrl`.
-   `categoria` é o slug de uma [[Categoria]]; fora da lista, 400 com `fields.categoria`.
+1. Envia `name`, `date`, `venue`, `city`, `categoria`, `parceiro` (obrigatórios) +
+   `description`, `imageUrl`. `categoria` é o slug de uma [[Categoria]]; fora da lista, 400
+   com `fields.categoria`. `parceiro` é o slug da plataforma que emitiu o ingresso; fora da
+   lista de `GET /api/parceiros` (suspensa ou que não permite troca), 400 com
+   `fields.parceiro` — ver [[Parceiros e transferência do ingresso]].
    `city` é o nome oficial do município, padronizado no front pela lista do IBGE.
 2. Sistema valida e grava.
 3. Responde **201** com o evento criado.
@@ -34,6 +37,7 @@ provisório e não construa nada que dependa de catálogo confiável.
 | Situação | Hoje |
 |---|---|
 | Campo obrigatório faltando | 400 com mapa `fields` ✅ |
+| Plataforma fora da lista | 400 com `fields.parceiro` ✅ |
 | Sem token | 401 ✅ |
 | Data no passado | **aceito** — não há validação |
 | Evento duplicado | **aceito** — não há chave natural |

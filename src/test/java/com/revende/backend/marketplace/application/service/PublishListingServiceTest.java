@@ -9,8 +9,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.revende.backend.marketplace.application.EventAlreadyStartedException;
+import com.revende.backend.marketplace.application.EventoSemRevendaException;
 import com.revende.backend.marketplace.application.ListingEventNotFoundException;
 import com.revende.backend.marketplace.application.port.EventLookupPort;
+import com.revende.backend.marketplace.application.port.EventoParaAnunciar;
 import com.revende.backend.marketplace.application.port.ListingQueryPort;
 import com.revende.backend.marketplace.application.port.ListingRepositoryPort;
 import com.revende.backend.marketplace.application.port.ListingView;
@@ -55,7 +57,8 @@ class PublishListingServiceTest {
 
     @Test
     void shouldPublishActiveListingForTheSellerFromTheToken() {
-        when(events.findStart(3L)).thenReturn(Optional.of(NOW.plusSeconds(86_400)));
+        when(events.buscarParaAnunciar(3L))
+                .thenReturn(Optional.of(new EventoParaAnunciar(NOW.plusSeconds(86_400), true)));
         TicketListing saved = mock(TicketListing.class);
         when(saved.getId()).thenReturn(42L);
         when(listings.save(any())).thenReturn(saved);
@@ -76,7 +79,7 @@ class PublishListingServiceTest {
 
     @Test
     void shouldRejectWhenEventDoesNotExist() {
-        when(events.findStart(3L)).thenReturn(Optional.empty());
+        when(events.buscarParaAnunciar(3L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.publish(COMMAND)).isInstanceOf(ListingEventNotFoundException.class);
         verify(listings, never()).save(any());
@@ -84,9 +87,18 @@ class PublishListingServiceTest {
 
     @Test
     void shouldRejectWhenEventAlreadyStarted() {
-        when(events.findStart(3L)).thenReturn(Optional.of(NOW));
+        when(events.buscarParaAnunciar(3L)).thenReturn(Optional.of(new EventoParaAnunciar(NOW, true)));
 
         assertThatThrownBy(() -> service.publish(COMMAND)).isInstanceOf(EventAlreadyStartedException.class);
+        verify(listings, never()).save(any());
+    }
+
+    @Test
+    void shouldRejectWhenTheEventHasNoPlatformThatAcceptsResale() {
+        when(events.buscarParaAnunciar(3L))
+                .thenReturn(Optional.of(new EventoParaAnunciar(NOW.plusSeconds(86_400), false)));
+
+        assertThatThrownBy(() -> service.publish(COMMAND)).isInstanceOf(EventoSemRevendaException.class);
         verify(listings, never()).save(any());
     }
 }
