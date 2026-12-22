@@ -49,3 +49,9 @@ nesse dado enquanto [[RN-014 Plataforma não intermedia pagamento]] valer.
 
 dono → 200 · **outro usuário → 403 e nada muda** · cancelado → vendido → **409** ·
 vendido → vendido → **409** · some da vitrine depois.
+
+## Na v2 (2026-12-21)
+
+Corrigido. A regra mora no agregado (`TicketListing.markSoldBy`): **não-dono → 403**,
+anúncio não ativo → **409**. Posse é checada antes do estado, para quem não é dono não
+descobrir a situação.

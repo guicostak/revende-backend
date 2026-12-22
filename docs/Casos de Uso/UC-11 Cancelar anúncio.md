@@ -45,3 +45,8 @@ consciente ([[ADR-0003 Cancelamento lógico de anúncio]]). Nunca troque isso po
 
 dono cancela → 204 e **registro continua existindo** com status `CANCELADO` ·
 outro usuário → 403 · anúncio vendido → 409 · some da vitrine.
+
+## Na v2 (2026-12-21)
+
+Corrigido. `TicketListing.cancelBy`: **não-dono → 403**; já vendido ou já cancelado →
+**409** (não é idempotente: cancelar de novo é erro de quem chama). Nada é apagado.

@@ -1,0 +1,30 @@
+package com.revende.backend.catalog.adapter.web.dto;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.revende.backend.catalog.entity.Event;
+import java.time.Instant;
+
+/** `date` mantém o nome do contrato que o front já consome. */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record EventResponse(
+        Long id,
+        String name,
+        String description,
+        Instant date,
+        String venue,
+        String city,
+        String category,
+        String imageUrl) {
+
+    public static EventResponse from(Event event) {
+        return new EventResponse(
+                event.getId(),
+                event.getName(),
+                event.getDescription(),
+                event.getStartsAt(),
+                event.getVenue(),
+                event.getCity(),
+                event.getCategory(),
+                event.getImageUrl());
+    }
+}
