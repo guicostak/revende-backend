@@ -46,6 +46,7 @@ graph TD
 - 📚 Base técnica: [[Hexagonal na prática]] · [[Desenho de Agregados]] · [[Modelagem PostgreSQL]] · [[Armadilhas do Spring Data JPA]]
 - 🧾 [[Índice de Decisões]] — ADRs
 - 🔥 [[Dívidas Técnicas]] — o que está torto hoje
+- ☁️ [[Implantação no Render]] — onde a API roda e como mudar
 - ❓ [[Perguntas em Aberto]] — o que ninguém decidiu ainda
 - 💰 [[Business Model Canvas]] — modelo de negócio (board FigJam)
 - 🗺️ `Revende.canvas` — visão espacial do domínio
