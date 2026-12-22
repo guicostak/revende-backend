@@ -1,7 +1,7 @@
 ---
 tags: [dominio, agregado, marketplace]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/model/TicketListing.java
+codigo: src/main/java/com/revende/backend/marketplace/entity/TicketListing.java
 ---
 
 # Anúncio de Ingresso

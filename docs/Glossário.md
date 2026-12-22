@@ -11,7 +11,7 @@ o negócio, nas notas deste vault e nos nomes de classe do código (traduzidos p
 |---|---|---|
 | Usuário | `User` | Pessoa com conta. Pode vender e navegar. Ver [[Usuário]] |
 | Vendedor | `Seller` | Papel do usuário que publica um anúncio. Não é entidade separada |
-| Comprador | `Buyer` | Quem procura ingresso. **Ainda não existe no sistema** — ver [[RN-014 Plataforma não intermedia pagamento]] |
+| Comprador | `Buyer` | Quem procura ingresso. **Ainda não existe no sistema**; entra com o pedido — ver [[RN-016 Pagamento retido até a entrega]] |
 | Evento | `Event` | Show, festival ou jogo com data, local e cidade. Ver [[Evento]] |
 | Anúncio | `TicketListing` | Oferta de revenda de um lote de ingressos. Ver [[Anúncio de Ingresso]] |
 | Lote | `quantity` | Quantidade de ingressos de um anúncio, vendida em bloco. Ver [[RN-009 Lote de ingressos é indivisível]] |

@@ -1,7 +1,7 @@
 ---
-tags: [regra-de-negocio, marketplace, ausente]
+tags: [regra-de-negocio, marketplace, implementada]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/service/ListingService.java
+codigo: src/main/java/com/revende/backend/marketplace/entity/TicketListing.java
 ---
 
 # RN-007 — Ciclo de vida do anúncio
@@ -17,6 +17,12 @@ stateDiagram-v2
     VENDIDO --> [*]
     CANCELADO --> [*]
 ```
+
+> [!success] Estado na v2 (conferido em 2026-12-22)
+> A "correção alvo" abaixo foi implementada: a transição é método do agregado
+> (`TicketListing.markSoldBy` / `cancelBy`), e sair de `VENDIDO` ou `CANCELADO` lança
+> `ListingNotActiveException` → **409**. Testes `shouldRejectAnyTransitionOutOfSold` e
+> `shouldRejectAnyTransitionOutOfCancelled`. A seção "Estado atual" descreve a v1.
 
 ## Por quê
 

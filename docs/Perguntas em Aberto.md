@@ -18,11 +18,11 @@ implementação que dependa delas precisa de confirmação antes.
 - [ ] O `originalPrice` é declarado pelo vendedor sem prova. Vale exigir comprovante?
 
 ## Transação
-- [ ] **Como o comprador e o vendedor se encontram?** Hoje não há mensagem, telefone exposto
-      nem pedido — ver [[RN-014 Plataforma não intermedia pagamento]].
+- [x] **Como o comprador e o vendedor se encontram?** Pela plataforma: o comprador paga a
+      Revende, que retém até a entrega — ver [[RN-016 Pagamento retido até a entrega]].
 - [ ] Haverá entidade `Order`/`Purchase`? Isso muda o [[Status do Anúncio]] (entra `RESERVADO`).
-- [ ] Quem confirma que a venda ocorreu: vendedor, comprador, ou ambos?
-- [ ] Modelo de receita: taxa por venda, assinatura, destaque pago? Nada disso está modelado.
+- [x] Quem confirma que a venda ocorreu: o comprador, com liberação automática por prazo ([[RN-016 Pagamento retido até a entrega]]).
+- [x] Modelo de receita: taxa percentual retida no split ([[RN-016 Pagamento retido até a entrega]]). Ainda não modelado no código.
 
 ## Confiança e fraude
 - [ ] Como impedir venda do mesmo ingresso duas vezes? Não há vínculo com ingresso real.

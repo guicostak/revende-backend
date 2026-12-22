@@ -36,7 +36,7 @@ deste vault.
 | # | Decisão | Nota |
 |---|---|---|
 | D-01 | Quem cadastra evento | [[RN-010 Quem pode cadastrar evento]] |
-| D-02 | Plataforma intermedia a transação? | [[RN-014 Plataforma não intermedia pagamento]] |
+| D-02 | Plataforma intermedia a transação? | Sim — [[RN-016 Pagamento retido até a entrega]] |
 | D-03 | Anúncio não-ativo por link direto | [[UC-07 Detalhar anúncio]] |
 | D-04 | Busca por cidade e nome juntos | [[RN-013 Busca de eventos por cidade ou nome]] |
 | D-05 | Teto ou aviso de ágio | [[RN-004 Preço de revenda é livre]] |

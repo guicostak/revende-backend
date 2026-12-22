@@ -1,13 +1,19 @@
 ---
-tags: [regra-de-negocio, marketplace, seguranca, parcial]
+tags: [regra-de-negocio, marketplace, seguranca, implementada]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/service/ListingService.java
+codigo: src/main/java/com/revende/backend/marketplace/entity/TicketListing.java
 ---
 
 # RN-006 — Apenas o dono altera o anúncio
 
 > Marcar como vendido e cancelar são exclusivos do **vendedor que publicou** o anúncio.
 > Qualquer outro usuário autenticado é recusado.
+
+> [!success] Estado na v2 (conferido em 2026-12-22)
+> Os dois furos abaixo são da v1 e foram corrigidos na remodelagem: a posse é conferida
+> no agregado (`TicketListing.transitionTo`), pelo id do vendedor e não mais pelo e-mail, e negar
+> lança `NotListingOwnerException` → **403**. A posse é checada antes do estado, para quem
+> não é dono não descobrir a situação do anúncio. As seções de furo ficam como histórico.
 
 ## Por quê
 

@@ -1,12 +1,12 @@
 ---
 tags: [adr, seguranca, identity]
-status: aceita-com-ressalva
+status: substituida
 data: 2026-08-27
 ---
 
 # ADR-0002 — JWT stateless sem refresh token
 
-**Status:** Aceita com ressalva · **Data:** 2026-08-27
+**Status:** Substituída por [[ADR-0005 Sessão com access token curto e refresh token rotativo]] · **Data:** 2026-08-27
 
 ## Contexto
 

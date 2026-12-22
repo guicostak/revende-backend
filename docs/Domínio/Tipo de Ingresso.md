@@ -1,7 +1,7 @@
 ---
 tags: [dominio, enum, marketplace]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/model/TicketType.java
+codigo: src/main/java/com/revende/backend/marketplace/model/TicketType.java
 ---
 
 # Tipo de Ingresso

@@ -7,6 +7,13 @@ tags: [arquitetura, divida]
 Passivo levantado na leitura do código. A lista canônica e numerada está em [[CLAUDE]] §4 —
 aqui cada item ganha **impacto de negócio** e link para a regra afetada.
 
+> [!warning] Levantamento da v1 (conferido em 2026-12-22)
+> A remodelagem hexagonal resolveu a maior parte desta tabela: há testes (unidade, web e
+> ponta a ponta), Flyway, posse → 403 e transição inválida → 409 no agregado, paginação
+> e `@Transactional` nos services. Continuam abertas a 2 e a 5 (ver
+> [[RN-003 Sessão stateless por JWT]]) e a 9 ([[RN-010 Quem pode cadastrar evento]]).
+> A tabela fica como registro do ponto de partida.
+
 | # | Dívida | Impacto | Regra afetada |
 |---|---|---|---|
 | 1 | Zero testes | Toda regra deste vault é promessa sem garantia | todas |
@@ -28,7 +35,7 @@ aqui cada item ganha **impacto de negócio** e link para a regra afetada.
 | Login com senha errada → 500 | Erro mais comum da app devolve erro de servidor | [[UC-02 Autenticar]] |
 | `/api/listings/me` sem token → 500 | NPE em vez de 401 | [[UC-08 Listar meus anúncios]] |
 | `city` + `name` juntos ignora `name` | Resultado silenciosamente errado | [[RN-013 Busca de eventos por cidade ou nome]] |
-| Sem canal de contato comprador↔vendedor | Produto não fecha o ciclo | [[RN-014 Plataforma não intermedia pagamento]] |
+| Sem canal de contato comprador↔vendedor | Produto não fecha o ciclo | Decidido em [[RN-016 Pagamento retido até a entrega]]; falta implementar |
 
 ## Já resolvido
 

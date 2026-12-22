@@ -40,7 +40,7 @@ graph TD
 ## Entradas principais
 
 - 📕 [[Glossário]] — vocabulário único do projeto (ubiquitous language)
-- 📜 [[Índice de Regras]] — 14 regras de negócio (RN-001…RN-014)
+- 📜 [[Índice de Regras]] — 16 regras de negócio (RN-001…RN-016)
 - 🎬 [[Índice de Casos de Uso]] — 11 casos de uso (UC-01…UC-11)
 - 🧩 [[Arquitetura Hexagonal]] · [[Qualidade de Código]] · [[Mapa de Migração]]
 - 📚 Base técnica: [[Hexagonal na prática]] · [[Desenho de Agregados]] · [[Modelagem PostgreSQL]] · [[Armadilhas do Spring Data JPA]]
