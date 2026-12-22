@@ -299,8 +299,12 @@ carregava os defeitos abaixo. **Não repita nenhum** — cada um custou uma nota
 
 Pendências de infraestrutura que atravessaram a remodelagem:
 
-1. A revisão implantada no Cloud Run ainda é anterior ao `SecurityConfig`: lá, toda rota
-   fica sob HTTP Basic, e o front não consegue consumir a API.
+1. A API de testes roda no **Render + Neon**, de graça (`render.yaml`,
+   [Implantação no Render](docs/Arquitetura/Implantação%20no%20Render.md)): publica a cada
+   push verde na `main` e dorme após 15 min parado. Lá, `SPRING_FLYWAY_LOCATIONS` inclui `db/demo`, que enche a vitrine
+   com dados fictícios e se renova a cada subida — desligar antes do primeiro anúncio real. O Cloud Run saiu do ar porque o projeto
+   do GCP está com o faturamento desligado; o job `deploy` da pipeline (`#deployuat`) ainda
+   aponta para lá e falha até isso mudar.
 2. O quality gate do Sonar mede código novo; a régua de cobertura vale para cada classe
    escrita desde a remodelagem.
 

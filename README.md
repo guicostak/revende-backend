@@ -18,6 +18,10 @@ como esses vendedores — crie sua própria conta em `POST /api/auth/register`. 
 relativas ao dia em que o banco foi criado; para renovar, recrie o volume
 (`docker compose down -v`). Produção e testes nunca leem essa pasta.
 
+A pasta `db/demo` é outra coisa: uma vitrine fictícia e maior — 27 eventos, 68 anúncios —
+que só o ambiente de testes do Render lê, por `SPRING_FLYWAY_LOCATIONS`, para o site ter o
+que mostrar. Ela se reaplica a cada vez que a aplicação sobe. Ver `docs/Arquitetura/Implantação no Render.md`.
+
 > **Segredo JWT:** em produção defina `REVENDE_JWT_SECRET` (≥ 32 bytes). Sem a variável,
 > a aplicação usa um valor padrão **apenas para desenvolvimento**.
 

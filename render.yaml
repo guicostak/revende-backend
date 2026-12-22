@@ -1,0 +1,46 @@
+# Ambiente de testes do backend no Render — espelho do serviço criado pelo painel em
+# 2026-12-22. Por quê, limites e passo a passo: docs/Arquitetura/Implantação no Render.md
+#
+# Este arquivo ainda não está ligado como Blueprint: até que esteja, o painel do Render é a
+# fonte da verdade, e toda mudança feita lá precisa ser repetida aqui no mesmo PR.
+#
+# Segredo nunca entra aqui. `sync: false` declara a variável sem valor: o Render pede o
+# valor no painel.
+services:
+  - type: web
+    name: revende-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Mesma região do Postgres no Neon (AWS us-east-2): cada consulta cruza menos rede.
+    region: ohio
+    plan: free
+    branch: main
+    # Publica só depois que a pipeline do GitHub passa — o mesmo portão do resto do projeto.
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health
+    envVars:
+      # Vitrine fictícia (db/demo) enquanto não há anúncio de verdade. Tirar quando houver.
+      - key: SPRING_FLYWAY_LOCATIONS
+        value: classpath:db/migration,classpath:db/demo
+      # Host direto do Neon, sem o "-pooler": o Flyway segura advisory lock de sessão, que o
+      # PgBouncer em modo transação não garante.
+      - key: DB_URL
+        value: jdbc:postgresql://ep-noisy-wind-ae90al7l.c-2.us-east-2.aws.neon.tech/neondb?sslmode=require
+      - key: DB_USER
+        value: neondb_owner
+      - key: DB_PASSWORD
+        sync: false
+      - key: REVENDE_JWT_SECRET
+        generateValue: true
+      # www.revende.net redireciona (308) para revende.net, então só uma origem chega à API.
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://revende.net
+      - key: PASSWORD_RESET_URL
+        value: https://revende.net/redefinir-senha
+      # O plano gratuito tem 512 MB e 0,1 CPU. O padrão do Dockerfile (75% da RAM para o
+      # heap) deixa pouco para metaspace e threads; aqui o heap cede espaço, e o JIT para no
+      # C1, que compila mais rápido com CPU fracionada.
+      - key: JAVA_OPTS
+        value: >-
+          -XX:MaxRAMPercentage=60 -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=32m
+          -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
