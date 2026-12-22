@@ -51,6 +51,14 @@ FROM base, (VALUES
 JOIN categorias c ON c.slug = v.categoria
 ON CONFLICT (id) DO NOTHING;
 
+-- Cada evento de exemplo sai por uma das plataformas da lista de esboço (V11), em rodízio pelo id.
+UPDATE events e
+SET parceiro_id = p.id
+FROM parceiros p
+WHERE e.id BETWEEN 9001 AND 9999
+  AND p.slug = (ARRAY['sympla', 'eventim', 'ticketmaster', 'ingresso-com', 'ingresse',
+                      'bilheteria-digital', 'blueticket', 'uhuu'])[1 + e.id % 8];
+
 INSERT INTO ticket_listings
     (id, event_id, seller_id, ticket_type, original_price, price, quantity, description, status, created_at, updated_at)
 VALUES

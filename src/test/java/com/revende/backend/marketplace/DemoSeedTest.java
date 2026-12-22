@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,6 +51,9 @@ class DemoSeedTest {
     @Autowired
     private Flyway flyway;
 
+    @Autowired
+    private JdbcTemplate jdbc;
+
     @Test
     void shouldFillTheShowcaseWithActiveListingsAcrossCategories() throws Exception {
         // 27 eventos; a roda de samba é "hoje às 22h" e some da vitrine depois desse horário,
@@ -77,6 +81,28 @@ class DemoSeedTest {
             mockMvc.perform(get("/api/listings").param("categoria", categoria))
                     .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(1)));
         }
+    }
+
+    @Test
+    void shouldGiveEveryDemoEventTheTicketPlatformThatIssuedIt() {
+        Integer semParceiro = jdbc.queryForObject(
+                "SELECT count(*) FROM events WHERE id >= 100001 AND parceiro_id IS NULL", Integer.class);
+        assertThat(semParceiro).isZero();
+
+        // O rodízio espalha os eventos por toda a lista de esboço.
+        Integer parceirosUsados =
+                jdbc.queryForObject("SELECT count(DISTINCT parceiro_id) FROM events WHERE id >= 100001", Integer.class);
+        Integer parceiros = jdbc.queryForObject("SELECT count(*) FROM parceiros", Integer.class);
+        assertThat(parceirosUsados).isEqualTo(parceiros).isEqualTo(8);
+
+        // Só a Sympla tem as regras conferidas; nas outras, prazo e instruções ficam a confirmar.
+        assertThat(jdbc.queryForObject(
+                        "SELECT transfere_ate_horas_antes FROM parceiros WHERE slug = 'sympla'", Integer.class))
+                .isEqualTo(24);
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM parceiros WHERE slug <> 'sympla' AND transfere_ate_horas_antes IS NOT NULL",
+                        Integer.class))
+                .isZero();
     }
 
     @Test
