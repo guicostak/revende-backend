@@ -1,10 +1,11 @@
 package com.revende.backend.marketplace.adapter.catalog;
 
 import com.revende.backend.catalog.application.EventNotFoundException;
+import com.revende.backend.catalog.application.port.ConsultarParceirosUseCase;
 import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.entity.Event;
 import com.revende.backend.marketplace.application.port.EventLookupPort;
-import java.time.Instant;
+import com.revende.backend.marketplace.application.port.EventoParaAnunciar;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,13 +16,19 @@ import org.springframework.stereotype.Component;
 public class CatalogEventLookupAdapter implements EventLookupPort {
 
     private final GetEventUseCase getEvent;
+    private final ConsultarParceirosUseCase parceiros;
 
     @Override
-    public Optional<Instant> findStart(Long eventId) {
+    public Optional<EventoParaAnunciar> buscarParaAnunciar(Long eventId) {
+        Event event;
         try {
-            return Optional.of(getEvent.get(eventId)).map(Event::getStartsAt);
+            event = getEvent.get(eventId);
         } catch (EventNotFoundException exception) {
             return Optional.empty();
         }
+        var parceiro = event.getParceiroId() == null
+                ? null
+                : parceiros.buscarTodosPorId().get(event.getParceiroId());
+        return Optional.of(new EventoParaAnunciar(event.getStartsAt(), event.aceitaAnuncio(parceiro)));
     }
 }

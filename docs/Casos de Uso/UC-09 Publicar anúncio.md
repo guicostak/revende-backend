@@ -17,7 +17,9 @@ Usuário autenticado ([[RN-003 Sessão stateless por JWT]]) e [[Evento]] já cad
 ## Fluxo principal
 
 1. Envia `eventId`, `ticketType`, `originalPrice`, `price`, `quantity`, `description`.
-2. Sistema resolve o vendedor pelo token e carrega o evento.
+2. Sistema resolve o vendedor pelo token e carrega o evento. O evento precisa ter parceiro
+   que aceite revenda, e o organizador não pode ter proibido a troca de titular — sem isso
+   a garantia não tem como conferir a entrega ([[Parceiros e transferência do ingresso]]).
 3. Cria o [[Anúncio de Ingresso]] com status `ATIVO`.
 4. Responde **201** com o anúncio, evento embutido e dados públicos do vendedor.
 
@@ -32,6 +34,7 @@ Usuário autenticado ([[RN-003 Sessão stateless por JWT]]) e [[Evento]] já cad
 |---|---|---|
 | Sem token | 401 ✅ | |
 | `eventId` inexistente | 404 ✅ | |
+| Evento sem parceiro que aceite revenda | 409 ✅ | |
 | Preço ou quantidade ≤ 0 | 400 ✅ | |
 | `ticketType` inválido | erro de desserialização → 400/500 inconsistente | 400 com o valor aceito |
 | Evento já ocorrido | **aceito** | recusar (regra a decidir) |

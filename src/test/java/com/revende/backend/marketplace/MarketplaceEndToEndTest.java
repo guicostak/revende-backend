@@ -167,6 +167,69 @@ class MarketplaceEndToEndTest {
     }
 
     @Test
+    void shouldServeOnlyThePlatformsThatAcceptResaleInAlphabeticalOrder() throws Exception {
+        // A Uhuu suspensa sai da lista; volta ao fim do teste porque o banco é compartilhado.
+        jdbc.update("UPDATE parceiros SET status = 'SUSPENSO' WHERE slug = 'uhuu'");
+        try {
+            mockMvc.perform(get("/api/parceiros"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("max-age=3600")))
+                    .andExpect(jsonPath("$", hasSize(7)))
+                    .andExpect(jsonPath("$[0].slug").value("bilheteria-digital"))
+                    .andExpect(jsonPath("$[0].nome").value("Bilheteria Digital"))
+                    .andExpect(jsonPath("$[*].slug", hasItem("sympla")))
+                    .andExpect(jsonPath("$[*].slug", not(hasItem("uhuu"))))
+                    .andExpect(jsonPath("$[0].id").doesNotExist());
+        } finally {
+            jdbc.update("UPDATE parceiros SET status = 'ATIVO' WHERE slug = 'uhuu'");
+        }
+    }
+
+    @Test
+    void shouldRequireThePlatformOfTheTicketToCreateAnEventAndToPublish() throws Exception {
+        String vendedor = registrar("Rita", "rita@example.com");
+
+        long eventoId = criarEvento(vendedor, "Noite do Parceiro", "Recife", "shows");
+        mockMvc.perform(get("/api/events/{id}", eventoId))
+                .andExpect(jsonPath("$.parceiro.slug").value("sympla"))
+                .andExpect(jsonPath("$.parceiro.nome").value("Sympla"))
+                .andExpect(jsonPath("$.aceitaAnuncio").value(true));
+
+        String data = Instant.now().plus(10, ChronoUnit.DAYS).toString();
+        for (String[] caso : new String[][] {
+            {"", "Escolha a plataforma do ingresso."}, {"rock-in-rio", "Escolha uma plataforma da lista."}
+        }) {
+            String parceiro = caso[0].isEmpty() ? "" : ",\"parceiro\":\"" + caso[0] + "\"";
+            mockMvc.perform(post("/api/events")
+                            .header(HttpHeaders.AUTHORIZATION, vendedor)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(
+                                    "{\"name\":\"Sem plataforma\",\"date\":\"%s\",\"venue\":\"Arena\",\"city\":\"Recife\",\"categoria\":\"shows\"%s}"
+                                            .formatted(data, parceiro)))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fields.parceiro").value(caso[1]));
+        }
+
+        // Organizador proibiu a troca: o evento continua visível, mas não aceita anúncio.
+        jdbc.update("UPDATE events SET transferencia_permitida = FALSE WHERE id = ?", eventoId);
+        mockMvc.perform(get("/api/events/{id}", eventoId))
+                .andExpect(jsonPath("$.aceitaAnuncio").value(false));
+        publicar(vendedor, eventoId, "INTEIRA", 1)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message", containsString("não aceita anúncio")));
+
+        // Evento de antes da V11, sem parceiro: também não.
+        jdbc.update("UPDATE events SET transferencia_permitida = NULL, parceiro_id = NULL WHERE id = ?", eventoId);
+        mockMvc.perform(get("/api/events/{id}", eventoId))
+                .andExpect(jsonPath("$.parceiro").doesNotExist())
+                .andExpect(jsonPath("$.aceitaAnuncio").value(false));
+        publicar(vendedor, eventoId, "INTEIRA", 1).andExpect(status().isConflict());
+
+        // Os testes desta classe dividem o banco, e outros contam os eventos.
+        jdbc.update("DELETE FROM events WHERE id = ?", eventoId);
+    }
+
+    @Test
     void shouldGuardTheEdgesOfTheApi() throws Exception {
         String vendedor = registrar("Edu Prado", "edu@exemplo.com");
 
@@ -226,7 +289,7 @@ class MarketplaceEndToEndTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"name":"Fora da lista","date":"%s","venue":"Arena","city":"Curitiba","categoria":"rock"}
+                                {"name":"Fora da lista","date":"%s","venue":"Arena","city":"Curitiba","categoria":"rock","parceiro":"sympla"}
                                 """
                                         .formatted(data)))
                 .andExpect(status().isBadRequest())
@@ -237,7 +300,7 @@ class MarketplaceEndToEndTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"name":"Sem categoria","date":"%s","venue":"Arena","city":"Curitiba"}
+                                {"name":"Sem categoria","date":"%s","venue":"Arena","city":"Curitiba","parceiro":"sympla"}
                                 """
                                         .formatted(data)))
                 .andExpect(status().isBadRequest())
@@ -263,7 +326,7 @@ class MarketplaceEndToEndTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
-                                {"name":"%s","date":"%s","venue":"Arena","city":"%s","categoria":"%s"}
+                                {"name":"%s","date":"%s","venue":"Arena","city":"%s","categoria":"%s","parceiro":"sympla"}
                                 """
                                         .formatted(nome, data, cidade, categoria)))
                 .andExpect(status().isCreated())

@@ -36,6 +36,7 @@ public class SecurityConfig {
         "/api/categorias",
         "/api/events",
         "/api/events/{id}",
+        "/api/parceiros",
         "/api/listings",
         "/api/listings/cities",
         "/api/listings/{id:\\d+}"

@@ -2,6 +2,7 @@ package com.revende.backend.catalog.adapter.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.revende.backend.catalog.entity.Event;
+import com.revende.backend.catalog.entity.Parceiro;
 import java.time.Instant;
 
 /** `date` mantém o nome do contrato que o front já consome. */
@@ -14,9 +15,15 @@ public record EventResponse(
         String venue,
         String city,
         String category,
-        String imageUrl) {
+        String imageUrl,
+        ParceiroResponse parceiro,
+        boolean aceitaAnuncio) {
 
-    public static EventResponse from(Event event) {
+    /**
+     * @param parceiro o parceiro do evento, ou nulo se ele não tem. {@code aceitaAnuncio} vai
+     *     para o formulário de anunciar explicar o motivo antes do envio, não depois.
+     */
+    public static EventResponse from(Event event, Parceiro parceiro) {
         return new EventResponse(
                 event.getId(),
                 event.getName(),
@@ -25,6 +32,8 @@ public record EventResponse(
                 event.getVenue(),
                 event.getCity(),
                 event.getCategory(),
-                event.getImageUrl());
+                event.getImageUrl(),
+                parceiro == null ? null : ParceiroResponse.from(parceiro),
+                event.aceitaAnuncio(parceiro));
     }
 }

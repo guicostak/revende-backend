@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.revende.backend.catalog.application.port.ConsultarParceirosUseCase;
 import com.revende.backend.catalog.application.port.CreateEventUseCase;
 import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
@@ -79,6 +80,9 @@ class SecurityConfigTest {
     private ListarCategoriasUseCase listarCategorias;
 
     @MockBean
+    private ConsultarParceirosUseCase consultarParceiros;
+
+    @MockBean
     private GetEventUseCase getEvent;
 
     @MockBean
@@ -131,6 +135,13 @@ class SecurityConfigTest {
         when(listarCategorias.listarTodas()).thenReturn(List.of());
 
         mockMvc.perform(get("/api/categorias")).andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldServePartnersWithoutToken() throws Exception {
+        when(consultarParceiros.listarDisponiveisParaRevenda()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/parceiros")).andExpect(status().isOk());
     }
 
     @Test

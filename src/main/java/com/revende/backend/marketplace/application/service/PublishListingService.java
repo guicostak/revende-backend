@@ -1,8 +1,10 @@
 package com.revende.backend.marketplace.application.service;
 
 import com.revende.backend.marketplace.application.EventAlreadyStartedException;
+import com.revende.backend.marketplace.application.EventoSemRevendaException;
 import com.revende.backend.marketplace.application.ListingEventNotFoundException;
 import com.revende.backend.marketplace.application.port.EventLookupPort;
+import com.revende.backend.marketplace.application.port.EventoParaAnunciar;
 import com.revende.backend.marketplace.application.port.ListingQueryPort;
 import com.revende.backend.marketplace.application.port.ListingRepositoryPort;
 import com.revende.backend.marketplace.application.port.ListingView;
@@ -28,9 +30,13 @@ public class PublishListingService implements PublishListingUseCase {
     @Transactional
     public ListingView publish(PublishListingCommand command) {
         Instant now = clock.instant();
-        Instant startsAt = events.findStart(command.eventId()).orElseThrow(ListingEventNotFoundException::new);
-        if (!startsAt.isAfter(now)) {
+        EventoParaAnunciar evento =
+                events.buscarParaAnunciar(command.eventId()).orElseThrow(ListingEventNotFoundException::new);
+        if (!evento.inicio().isAfter(now)) {
             throw new EventAlreadyStartedException();
+        }
+        if (!evento.aceitaAnuncio()) {
+            throw new EventoSemRevendaException();
         }
 
         TicketListing saved = listings.save(TicketListing.publish(

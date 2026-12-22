@@ -46,6 +46,14 @@ public class Event {
     @Column(name = "categoria_id")
     private Long categoriaId;
 
+    /** A plataforma que emitiu o ingresso. Nulo só em evento criado antes da V11. */
+    @Column(name = "parceiro_id")
+    private Long parceiroId;
+
+    /** Nulo = segue o parceiro. {@code false} quando o organizador proíbe a troca de titular. */
+    @Column(name = "transferencia_permitida")
+    private Boolean transferenciaPermitida;
+
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
@@ -54,6 +62,19 @@ public class Event {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    /**
+     * Sem parceiro que aceite revenda, ou com o organizador proibindo a troca, o ingresso não
+     * tem onde trocar de titular — e a garantia do pagamento não tem como conferir a entrega.
+     *
+     * @param parceiro o parceiro de {@link #getParceiroId()}, ou nulo se o evento não tem
+     */
+    public boolean aceitaAnuncio(Parceiro parceiro) {
+        return parceiro != null
+                && parceiro.getId().equals(parceiroId)
+                && parceiro.aceitaRevenda()
+                && !Boolean.FALSE.equals(transferenciaPermitida);
+    }
 
     public boolean hasStartedAt(Instant instant) {
         return !startsAt.isAfter(instant);
