@@ -1,0 +1,5 @@
+# Perfil de desenvolvimento local: acrescenta os dados de exemplo ao schema.
+# Suba com `SPRING_PROFILES_ACTIVE=local` (o docker-compose já faz isso).
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

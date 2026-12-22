@@ -42,3 +42,9 @@ ou exigindo autenticação para `/me` antes do padrão coringa.
 
 sem token → 401 · com token → só os anúncios daquele vendedor, **em qualquer status** ·
 nunca vaza anúncio de terceiro.
+
+## Na v2 (2026-12-21)
+
+Implementado e corrigido: a rota pública só casa `/api/listings/{id}` **numérico**, então
+`/me` sem token responde **401**. Paginado, do mais recente ao mais antigo, em qualquer
+situação.

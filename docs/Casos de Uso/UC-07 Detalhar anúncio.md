@@ -39,3 +39,9 @@ O que não pode continuar é ser acidente de implementação.
 ## Testes
 
 id inexistente → 404 · anúncio ativo → 200 · anúncio cancelado → comportamento decidido e travado por teste.
+
+## Na v2 (2026-12-21)
+
+**Decidido: 200 com a situação visível**, em qualquer status. O link compartilhado não
+morre, e o front mostra que o anúncio foi vendido ou cancelado. A vitrine
+([[RN-008 Vitrine mostra apenas anúncios ativos]]) continua só com ativos.

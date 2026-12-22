@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,6 +30,12 @@ public class SecurityConfig {
 
     private static final String[] PROBE_ROUTES = {"/actuator/health", "/actuator/health/**"};
 
+    // Vitrine pública, rota a rota. `{id:\\d+}` só casa número: `/api/listings/me` nunca cai
+    // aqui por acidente, e segue exigindo token (o furo de UC-08 na v1).
+    private static final String[] PUBLIC_READ_ROUTES = {
+        "/api/events", "/api/events/{id}", "/api/listings", "/api/listings/cities", "/api/listings/{id:\\d+}"
+    };
+
     @Bean
     public SecurityFilterChain apiFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
         return http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
@@ -40,6 +47,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth.requestMatchers(PROBE_ROUTES)
                         .permitAll()
                         .requestMatchers(AUTH_ROUTES)
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_READ_ROUTES)
                         .permitAll()
                         .anyRequest()
                         .authenticated())

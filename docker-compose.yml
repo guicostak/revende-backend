@@ -30,6 +30,8 @@ services:
       db:
         condition: service_healthy
     environment:
+      # Perfil local: carrega os dados de exemplo de db/seed.
+      SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:postgresql://db:5432/revende
       DB_USER: revende
       DB_PASSWORD: revende

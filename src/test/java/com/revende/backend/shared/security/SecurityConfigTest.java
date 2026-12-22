@@ -1,15 +1,29 @@
 package com.revende.backend.shared.security;
 
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.revende.backend.catalog.application.port.CreateEventUseCase;
+import com.revende.backend.catalog.application.port.GetEventUseCase;
+import com.revende.backend.catalog.application.port.ListEventsUseCase;
 import com.revende.backend.identity.application.port.LoginUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
 import com.revende.backend.identity.application.port.RequestPasswordResetUseCase;
 import com.revende.backend.identity.application.port.ResetPasswordUseCase;
+import com.revende.backend.marketplace.application.port.CancelListingUseCase;
+import com.revende.backend.marketplace.application.port.GetListingUseCase;
+import com.revende.backend.marketplace.application.port.ListActiveListingsUseCase;
+import com.revende.backend.marketplace.application.port.ListListingCitiesUseCase;
+import com.revende.backend.marketplace.application.port.ListMyListingsUseCase;
+import com.revende.backend.marketplace.application.port.MarkListingSoldUseCase;
+import com.revende.backend.marketplace.application.port.PublishListingUseCase;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -36,9 +50,8 @@ class SecurityConfigTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // O slice carrega todos os controllers, e o AuthController depende dos três casos de
-    // uso. Este teste é sobre a cadeia de segurança, não sobre autenticação — os mocks
-    // existem só para o contexto subir.
+    // O slice carrega todos os controllers, e cada um depende dos seus casos de uso. Este
+    // teste é sobre a cadeia de segurança — os mocks existem só para o contexto subir.
     @MockBean
     private RegisterUserUseCase registerUser;
 
@@ -54,6 +67,36 @@ class SecurityConfigTest {
     @MockBean
     private ResetPasswordUseCase resetPassword;
 
+    @MockBean
+    private ListEventsUseCase listEvents;
+
+    @MockBean
+    private GetEventUseCase getEvent;
+
+    @MockBean
+    private CreateEventUseCase createEvent;
+
+    @MockBean
+    private ListActiveListingsUseCase listActiveListings;
+
+    @MockBean
+    private GetListingUseCase getListing;
+
+    @MockBean
+    private ListMyListingsUseCase listMyListings;
+
+    @MockBean
+    private ListListingCitiesUseCase listListingCities;
+
+    @MockBean
+    private PublishListingUseCase publishListing;
+
+    @MockBean
+    private MarkListingSoldUseCase markListingSold;
+
+    @MockBean
+    private CancelListingUseCase cancelListing;
+
     // O filtro JWT depende do cache. Mockado e sem stub, ele devolve Optional vazio para
     // qualquer id — ou seja, nenhuma requisição fica autenticada, que é exatamente o
     // cenário que este teste quer: provar que rota protegida responde 401 sem token.
@@ -62,10 +105,24 @@ class SecurityConfigTest {
 
     @Test
     void shouldNotChallengeWithHttpBasicOnProtectedRoute() throws Exception {
-        mockMvc.perform(get("/api/listings"))
+        mockMvc.perform(get("/api/listings/me"))
                 .andExpect(status().isUnauthorized())
                 // O header de desafio é o que faz o navegador abrir caixa de login nativa.
                 .andExpect(header().doesNotExist("WWW-Authenticate"));
+    }
+
+    @Test
+    void shouldServeTheShowcaseWithoutToken() throws Exception {
+        when(listListingCities.listCities()).thenReturn(List.of("Recife"));
+
+        mockMvc.perform(get("/api/listings/cities")).andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldRequireTokenForEveryWriteOnTheShowcase() throws Exception {
+        mockMvc.perform(post("/api/listings")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/events")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/listings/1")).andExpect(status().isUnauthorized());
     }
 
     @Test

@@ -37,3 +37,10 @@ sem filtro por data — evento que já passou aparece normalmente.
 
 filtro por cidade case-insensitive · filtro por trecho do nome · sem filtro devolve tudo ·
 ordem estável e explícita quando a paginação entrar.
+
+## Na v2 (2026-12-21)
+
+Implementado. Os furos da v1 saíram:
+- **paginado** (`page`, `size` até 60) com ordem explícita: data do evento, depois id;
+- `city` e `name` **se somam** — nenhum filtro é ignorado em silêncio;
+- só **evento futuro** aparece; o passado continua acessível por [[UC-04 Detalhar evento]].
