@@ -42,5 +42,7 @@ public interface ListingRow {
 
     String getSellerName();
 
+    String getSellerPictureUrl();
+
     Long getEventOfferCount();
 }

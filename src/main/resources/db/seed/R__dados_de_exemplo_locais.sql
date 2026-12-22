@@ -5,14 +5,22 @@
 -- eventos ficam no passado e somem da vitrine: recrie o volume do banco para renovar.
 --
 -- Ninguém entra como estes vendedores: a senha é o hash de um valor aleatório descartado.
--- Ids a partir de 9001 para não cruzar com contas criadas à mão.
+-- Ids a partir de 9001 para não cruzar com contas criadas à mão. Dois com foto (Unsplash) e
+-- dois sem, para a inicial aparecer no lugar.
 
+INSERT INTO users (id, name, email, password_hash, status, email_verified, profile_picture_url, created_at, updated_at) VALUES
+    (9001, 'Lucas Martins',  'lucas.exemplo@revende.local',    '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '400 days', now()),
+    (9002, 'Mariana Costa',  'mariana.exemplo@revende.local',  '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '210 days', now()),
+    (9003, 'Rafael Souza',   'rafael.exemplo@revende.local',   '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, NULL, now() - interval '35 days',  now()),
+    (9004, 'Beatriz Lima',   'beatriz.exemplo@revende.local',  '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, NULL, now() - interval '90 days',  now())
+ON CONFLICT (id) DO UPDATE SET profile_picture_url = EXCLUDED.profile_picture_url;
+
+-- Conta para testar o site à mão no ambiente local — a única deste arquivo com senha conhecida
+-- (está no README). Sem foto, para mostrar a inicial no menu da conta. Só existe no perfil
+-- `local`: esta pasta nunca roda no Render nem nos testes.
 INSERT INTO users (id, name, email, password_hash, status, email_verified, created_at, updated_at) VALUES
-    (9001, 'Lucas Martins',  'lucas.exemplo@revende.local',    '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '400 days', now()),
-    (9002, 'Mariana Costa',  'mariana.exemplo@revende.local',  '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '210 days', now()),
-    (9003, 'Rafael Souza',   'rafael.exemplo@revende.local',   '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '35 days',  now()),
-    (9004, 'Beatriz Lima',   'beatriz.exemplo@revende.local',  '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '90 days',  now())
-ON CONFLICT (id) DO NOTHING;
+    (9005, 'Teste Revende', 'teste@revende.local', '{bcrypt}$2y$10$17aaye.MyoEx7.2HXfvdxebXuBIIr.yu02I655y9WKKddvgO9fmU2', 'ACTIVE', TRUE, now(), now())
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 
 -- Dia de hoje em São Paulo, à meia-noite: a base para "daqui a N dias, às HH:MM".
 WITH base AS (SELECT date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AS dia)

@@ -77,6 +77,8 @@ class MarketplaceEndToEndTest {
                 .andExpect(header().string(HttpHeaders.LOCATION, containsString("/api/listings/")))
                 .andExpect(jsonPath("$.status").value("ATIVO"))
                 .andExpect(jsonPath("$.sellerName").value("Carla Dias"))
+                // Conta nova não tem foto: o campo nem vai, e o front mostra a inicial.
+                .andExpect(jsonPath("$.sellerPictureUrl").doesNotExist())
                 .andExpect(jsonPath("$.event.name").value("Festival das Águas"))
                 .andReturn()
                 .getResponse()

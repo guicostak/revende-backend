@@ -14,7 +14,7 @@ a tela mais importante do produto.
 1. Opcionalmente informa `?eventId=`.
 2. Sistema busca anúncios com status `ATIVO` (do evento, se filtrado).
 3. Responde **200** com a lista, cada item já com o [[Evento]] embutido e
-   `sellerId` + `sellerName`.
+   `sellerId` + `sellerName` + `sellerPictureUrl` (ausente quando a pessoa não tem foto).
 
 ## Regras
 
@@ -30,7 +30,7 @@ a tela mais importante do produto.
 
 ## Privacidade
 
-A resposta expõe `sellerId` e `sellerName`. **Não** expõe e-mail nem telefone — e é assim
+A resposta expõe `sellerId`, `sellerName` e a foto pública (`sellerPictureUrl`). **Não** expõe e-mail nem telefone — e é assim
 que deve continuar até haver decisão sobre contato ([[RN-014 Plataforma não intermedia pagamento]]).
 
 ## Código

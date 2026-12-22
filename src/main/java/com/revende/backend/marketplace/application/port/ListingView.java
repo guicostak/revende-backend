@@ -14,6 +14,8 @@ public record ListingView(
         ListingEventView event,
         Long sellerId,
         String sellerName,
+        /** Foto pública de quem vende; nula quando a pessoa não cadastrou uma. */
+        String sellerPictureUrl,
         TicketType ticketType,
         BigDecimal originalPrice,
         BigDecimal price,

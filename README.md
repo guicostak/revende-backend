@@ -12,9 +12,11 @@ docker compose up -d db mail                         # Postgres e Mailpit
 mvn spring-boot:run -Dspring-boot.run.profiles=local # API em http://localhost:8080
 ```
 
-O perfil `local` carrega **dados de exemplo** (`db/seed`): quatro vendedores, nove eventos
-(um já passado, metade com foto) e quinze anúncios em todas as situações. Ninguém entra
-como esses vendedores — crie sua própria conta em `POST /api/auth/register`. As datas são
+O perfil `local` carrega **dados de exemplo** (`db/seed`): quatro vendedores (dois com
+foto), nove eventos (um já passado, metade com foto) e quinze anúncios em todas as
+situações. Ninguém entra como esses vendedores. Para testar à mão, há uma conta sem
+anúncios: **`teste@revende.local`**, senha **`revende-teste`** — só existe no banco local.
+As datas são
 relativas ao dia em que o banco foi criado; para renovar, recrie o volume
 (`docker compose down -v`). Produção e testes nunca leem essa pasta.
 

@@ -10,21 +10,24 @@
 -- e o domínio `.invalid` não recebe e-mail. Ids a partir de 100001 para não cruzar com
 -- contas e eventos criados de verdade.
 --
+-- Fotos de rosto do Unsplash (licença livre). Cinco vendedores ficam sem foto de propósito:
+-- é o caso da maioria das contas novas, e a vitrine precisa mostrar a inicial no lugar.
+--
 -- Para retirar tudo: tire a pasta de SPRING_FLYWAY_LOCATIONS e apague os ids >= 100001 em ticket_listings,
 -- events e users, nesta ordem.
 
-INSERT INTO users (id, name, email, password_hash, status, email_verified, created_at, updated_at) VALUES
-    (100001, 'Ana Paula Ribeiro',       'ana.ribeiro@demonstracao.invalid',    '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '730 days', now()),
-    (100002, 'Thiago Almeida',          'thiago.almeida@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '420 days', now()),
-    (100003, 'Camila Nogueira',         'camila.nogueira@demonstracao.invalid','{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '260 days', now()),
-    (100004, 'Gabriel Ferreira',        'gabriel.ferreira@demonstracao.invalid','{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '180 days', now()),
-    (100005, 'Juliana Santos',          'juliana.santos@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '95 days',  now()),
-    (100006, 'Pedro Henrique Oliveira', 'pedro.oliveira@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '40 days',  now()),
-    (100007, 'Larissa Mendes',          'larissa.mendes@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '15 days',  now()),
-    (100008, 'Felipe Carvalho',         'felipe.carvalho@demonstracao.invalid','{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '600 days', now()),
-    (100009, 'Renata Azevedo',          'renata.azevedo@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '300 days', now()),
-    (100010, 'Bruno Teixeira',          'bruno.teixeira@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, now() - interval '8 days',   now())
-ON CONFLICT (id) DO NOTHING;
+INSERT INTO users (id, name, email, password_hash, status, email_verified, profile_picture_url, created_at, updated_at) VALUES
+    (100001, 'Ana Paula Ribeiro',       'ana.ribeiro@demonstracao.invalid',    '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '730 days', now()),
+    (100002, 'Thiago Almeida',          'thiago.almeida@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1564564244660-5d73c057f2d2?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '420 days', now()),
+    (100003, 'Camila Nogueira',         'camila.nogueira@demonstracao.invalid','{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1662850886700-4ec19bd30d11?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '260 days', now()),
+    (100004, 'Gabriel Ferreira',        'gabriel.ferreira@demonstracao.invalid','{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '180 days', now()),
+    (100005, 'Juliana Santos',          'juliana.santos@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1548382131-e0ebb1f0cdea?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '95 days',  now()),
+    (100006, 'Pedro Henrique Oliveira', 'pedro.oliveira@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1522529599102-193c0d76b5b6?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '40 days',  now()),
+    (100007, 'Larissa Mendes',          'larissa.mendes@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, NULL, now() - interval '15 days',  now()),
+    (100008, 'Felipe Carvalho',         'felipe.carvalho@demonstracao.invalid','{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=160&h=160&fit=crop&crop=faces&q=80', now() - interval '600 days', now()),
+    (100009, 'Renata Azevedo',          'renata.azevedo@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, NULL, now() - interval '300 days', now()),
+    (100010, 'Bruno Teixeira',          'bruno.teixeira@demonstracao.invalid', '{bcrypt}$2y$10$RxV3TWDFnc40bWSkxIeKEODoY5I8iVQuHOBtKP5ZnnYsxWDYSlRPC', 'ACTIVE', TRUE, NULL, now() - interval '8 days',   now())
+ON CONFLICT (id) DO UPDATE SET profile_picture_url = EXCLUDED.profile_picture_url;
 
 -- Dia de hoje em São Paulo, à meia-noite: a base para "daqui a N dias, às HH:MM".
 WITH base AS (SELECT date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AS dia)
