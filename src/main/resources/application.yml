@@ -19,6 +19,20 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # SMTP de qualquer provedor. Os defaults apontam para o Mailpit do docker-compose, que
+  # captura os e-mails em http://localhost:8025 em vez de entregá-los.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
 server:
   # Cloud Run e afins injetam PORT.
   port: ${PORT:8080}
@@ -30,6 +44,11 @@ management:
     web:
       exposure:
         include: health
+  health:
+    # O starter de e-mail traz uma sonda de SMTP. Com ela ligada, SMTP fora do ar
+    # derrubaria o /actuator/health — e o Cloud Run tiraria a API do ar por causa do e-mail.
+    mail:
+      enabled: false
   endpoint:
     health:
       probes:
@@ -45,6 +64,14 @@ revende:
     # Refresh token: 7 dias. Pode ser longo porque mora no banco, é revogável a qualquer
     # momento e é rotacionado a cada uso.
     refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  password-reset:
+    # Link de redefinição: 30 minutos, uso único.
+    expiration-ms: ${PASSWORD_RESET_EXPIRATION_MS:1800000}
+    # Intervalo mínimo entre dois pedidos para a mesma conta: 1 minuto.
+    cooldown-ms: ${PASSWORD_RESET_COOLDOWN_MS:60000}
+  mail:
+    from: ${MAIL_FROM:Revende <nao-responda@revende.net>}
+    reset-url: ${PASSWORD_RESET_URL:http://localhost:3000/redefinir-senha}
   cors:
     # Lista separada por vírgula. Em produção, o domínio real do front.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
