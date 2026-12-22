@@ -1,7 +1,7 @@
 ---
 tags: [regra-de-negocio, catalog, seguranca, parcial]
 contexto: Catalog
-codigo: src/main/java/com/revende/backend/config/SecurityConfig.java
+codigo: src/main/java/com/revende/backend/shared/security/SecurityConfig.java
 ---
 
 # RN-010 — Quem pode cadastrar evento

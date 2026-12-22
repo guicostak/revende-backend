@@ -1,7 +1,7 @@
 ---
 tags: [dominio, enum, marketplace]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/model/ListingStatus.java
+codigo: src/main/java/com/revende/backend/marketplace/model/ListingStatus.java
 ---
 
 # Status do Anúncio

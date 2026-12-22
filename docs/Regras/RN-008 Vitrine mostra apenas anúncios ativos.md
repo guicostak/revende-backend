@@ -1,7 +1,7 @@
 ---
 tags: [regra-de-negocio, marketplace, parcial]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/service/ListingService.java
+codigo: src/main/java/com/revende/backend/marketplace/application/service/ListingQueryService.java
 ---
 
 # RN-008 — Vitrine mostra apenas anúncios ativos
@@ -20,6 +20,12 @@ O acesso anônimo existe para o funil: a pessoa vê antes de decidir criar conta
 `SecurityConfig` libera `GET /api/listings/**` sem token.
 
 ## Furos
+
+> [!info] Estado na v2 (conferido em 2026-12-22)
+> Os furos 2 e 3 foram corrigidos: `/api/listings/{id}` casa só número (`{id:\d+}`), então
+> `/me` exige token e responde 401 sem ele; e toda listagem é paginada. O furo 1 continua:
+> o detalhe por id devolve o anúncio em qualquer situação, com o `status` na resposta.
+
 
 1. **`GET /api/listings/{id}` não filtra status** — buscando o ID direto, qualquer um vê
    anúncio vendido ou cancelado, inclusive de outra pessoa. Decidir: 404 para não-ativo,

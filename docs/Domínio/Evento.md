@@ -1,7 +1,7 @@
 ---
 tags: [dominio, agregado, catalog]
 contexto: Catalog
-codigo: src/main/java/com/revende/backend/model/Event.java
+codigo: src/main/java/com/revende/backend/catalog/entity/Event.java
 ---
 
 # Evento

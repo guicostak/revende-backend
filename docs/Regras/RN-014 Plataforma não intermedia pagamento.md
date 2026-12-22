@@ -1,10 +1,15 @@
 ---
-tags: [regra-de-negocio, marketplace, implementada, fronteira]
+tags: [regra-de-negocio, marketplace, substituida, fronteira]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/controller/ListingController.java
+codigo: src/main/java/com/revende/backend/marketplace/adapter/web/ListingController.java
 ---
 
 # RN-014 — Plataforma não intermedia pagamento
+
+> [!warning] Substituída por [[RN-016 Pagamento retido até a entrega]] (2026-12-22)
+> A decisão de produto mudou: a Revende vai reter o pagamento até a entrega. O texto
+> abaixo continua verdadeiro **sobre o código de hoje** — ainda não há pedido nem
+> pagamento —, mas não é mais a direção do produto. Não use esta nota para decidir.
 
 > O Revende hoje é **vitrine, não transação**. Não há pagamento, pedido, reserva, entrega
 > de ingresso nem canal de contato. A venda acontece fora da plataforma e o vendedor apenas

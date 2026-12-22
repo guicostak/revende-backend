@@ -1,7 +1,7 @@
 ---
 tags: [regra-de-negocio, identity, implementada]
 contexto: Identity
-codigo: src/main/java/com/revende/backend/service/AuthService.java
+codigo: src/main/java/com/revende/backend/identity/application/service/RegisterUserService.java
 ---
 
 # RN-001 — E-mail único por conta

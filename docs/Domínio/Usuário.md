@@ -1,7 +1,7 @@
 ---
 tags: [dominio, agregado, identity]
 contexto: Identity
-codigo: src/main/java/com/revende/backend/model/User.java
+codigo: src/main/java/com/revende/backend/identity/entity/User.java
 ---
 
 # Usuário

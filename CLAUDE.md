@@ -4,7 +4,7 @@
 > (hexagonal / ports & adapters) e o padrão de qualidade obrigatório.
 > Se uma task pedir algo que conflite com este documento, **avise antes de implementar**.
 
-Stack: Java 21 · Spring Boot 3.3 · Maven · Spring Security (JWT) · Spring Data JPA · H2 (dev) / PostgreSQL (prod).
+Stack: Java 21 · Spring Boot 3.3 · Maven · Spring Security (JWT) · Spring Data JPA · PostgreSQL (dev no `docker-compose`; em produção, `DB_URL` vinda do Secret Manager) · Flyway.
 Domínio: marketplace de revenda de ingressos (usuários, eventos, anúncios de ingresso).
 
 ---
@@ -19,10 +19,11 @@ Abra a **raiz do projeto** como vault (a config já está em `.obsidian/`).
 |---|---|
 | Visão geral e mapa | [docs/Home.md](docs/Home.md) · `docs/Revende.canvas` |
 | Vocabulário do projeto | [docs/Glossário.md](docs/Glossário.md) |
-| Regras de negócio (RN-001…015) | [docs/Regras/](docs/Regras/Índice%20de%20Regras.md) |
+| Regras de negócio (RN-001…016) | [docs/Regras/](docs/Regras/Índice%20de%20Regras.md) |
 | Casos de uso (UC-01…13) | [docs/Casos de Uso/](docs/Casos%20de%20Uso/Índice%20de%20Casos%20de%20Uso.md) |
 | Decisões estruturais (ADRs) | [docs/Decisões/](docs/Decisões/Índice%20de%20Decisões.md) |
 | O que não foi decidido | [docs/Perguntas em Aberto.md](docs/Perguntas%20em%20Aberto.md) |
+| Regras de produto que a API precisa alimentar | `revende-frontend/docs/negocio/` (outro repositório) — ver §8 |
 
 > [!important] Antes de alterar comportamento
 > 1. Leia a **regra de negócio** afetada em `docs/Regras/` e o **caso de uso** em `docs/Casos de Uso/`.
@@ -257,12 +258,13 @@ Regra prática: **toda coluna que aparece em `WHERE` de consulta da vitrine prec
 ## 4. Checklist antes de encerrar uma task
 
 - [ ] `mvn -q verify` passa (compila + testes + ArchUnit).
-- [ ] Nenhum import de framework entrou em `domain/`.
+- [ ] `entity/` e `model/` não importam web nem adapter (o ArchUnit confere).
 - [ ] Regra de negócio nova está no domínio, com teste unitário.
 - [ ] Caminho de erro tratado e com status HTTP correto.
 - [ ] Nenhum segredo, credencial ou dado pessoal em código, log ou config versionada.
 - [ ] Listagem nova é paginada e sem N+1.
 - [ ] `README.md` atualizado se endpoint, env var ou setup mudou.
+- [ ] Mudou resposta, status ou rota que o frontend usa? Siga o §8.
 - [ ] Diff enxuto: sem código morto, sem TODO vago, sem reformatação não relacionada.
 
 ---
@@ -305,3 +307,48 @@ mvn spring-boot:run     # sobe em http://localhost:8080
 mvn -q verify           # build + testes (gate antes de entregar)
 mvn test                # só testes
 ```
+
+---
+
+## 7. Git, pipeline e deploy
+
+- **`main` é protegida**: só entra por PR, com o check **Resumo** verde e histórico linear.
+  Nada de push direto nem de contornar a proteção.
+- **Commit e push só quando pedido.** Branch a partir da `main` atualizada.
+- **Mensagem em português**, verbo no presente da 3ª pessoa, título curto e corpo com o
+  porquê: "Corrige a rotação do refresh token: revogação persistida e atômica".
+- **O merge não publica.** Os estágios Imagem e Deploy (`.github/workflows/ci.yml`) só
+  rodam em push na `main` cuja mensagem contém `#deployuat`, ou por disparo manual
+  (`workflow_dispatch`). Use `#deployuat` só com pedido explícito.
+- Segredos e variáveis da pipeline entram por `gh secret set` / `gh variable set`, nunca
+  em arquivo. **`CORS_ALLOWED_ORIGINS`** tem de estar cadastrada: o deploy recusa sem
+  ela, porque o valor vazio derrubaria o CORS do frontend sem erro visível.
+
+## 8. Contrato com o frontend
+
+O frontend (`revende-frontend`, Next.js) é o único cliente da API, e as duas páginas que
+precisam ranquear no Google — a home e `/evento/[id]` — são renderizadas no servidor a
+partir dela. **API fora do ar ou respondendo 401 nas rotas públicas é página vazia indexada.**
+
+Mudança que quebra o front:
+
+- **Renomear, remover ou mudar o sentido de campo** de resposta. Evolua em três passos,
+  como a migração do §3.5: adicione o campo novo, o front passa a usar, remova o antigo
+  numa versão seguinte.
+- **Mudar status HTTP de um caminho que o front trata**:
+  - `401` numa rota protegida dispara a renovação (`POST /api/auth/refresh`); `401` na
+    renovação encerra a sessão no navegador;
+  - `409` no cadastro é "e-mail já cadastrado" — o front oferece entrar com o mesmo e-mail;
+  - `401` no login vira "e-mail ou senha incorretos".
+- **A `message` do `ErrorResponse` aparece para a pessoa**: em português, dizendo o que
+  aconteceu, sem detalhe interno.
+- **Rota pública nova** (vitrine, evento) precisa entrar na lista explícita do
+  `SecurityConfig` — senão o front recebe 401 e a página sai vazia.
+
+As regras de produto que decidem **quais campos a API precisa devolver** estão no vault do
+frontend, em `revende-frontend/docs/negocio/`: confiança do vendedor (nota, vendas, tempo de
+conta), transparência de preço (taxa e total antes do checkout), urgência só com fato
+verificável e proteção do pagamento ([[RN-016 Pagamento retido até a entrega]]). Campo que
+elas pedem e a API não devolve está listado em "Pendências conhecidas" no `CLAUDE.md` do
+frontend.
+

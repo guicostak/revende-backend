@@ -1,7 +1,7 @@
 ---
 tags: [regra-de-negocio, marketplace, implementada]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/service/ListingService.java
+codigo: src/main/java/com/revende/backend/marketplace/entity/TicketListing.java
 ---
 
 # RN-012 — Cancelamento é lógico

@@ -1,7 +1,7 @@
 ---
 tags: [regra-de-negocio, marketplace, implementada]
 contexto: Marketplace
-codigo: src/main/java/com/revende/backend/dto/ListingDtos.java
+codigo: src/main/java/com/revende/backend/marketplace/adapter/web/dto/PublishListingRequest.java
 ---
 
 # RN-009 — Lote de ingressos é indivisível

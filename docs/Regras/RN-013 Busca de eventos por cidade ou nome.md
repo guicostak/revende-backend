@@ -1,7 +1,7 @@
 ---
 tags: [regra-de-negocio, catalog, implementada]
 contexto: Catalog
-codigo: src/main/java/com/revende/backend/service/EventService.java
+codigo: src/main/java/com/revende/backend/catalog/application/service/ListEventsService.java
 ---
 
 # RN-013 — Busca de eventos por cidade ou nome
