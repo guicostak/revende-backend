@@ -40,6 +40,8 @@ cartão.
 | `DB_PASSWORD` | só no painel | Segredo não entra no repositório |
 | `REVENDE_JWT_SECRET` | gerado pelo Render | Ninguém precisa conhecer o valor |
 | `CORS_ALLOWED_ORIGINS` | `https://revende.net` | `www` redireciona para o domínio raiz |
+| `RESEND_API_KEY` | só no painel | O plano gratuito bloqueia SMTP (25, 465 e 587 desde 26/09/2025): o e-mail sai pela API HTTPS do Resend, plano gratuito (100 por dia). O domínio é verificado com registros no DNS da GoDaddy |
+| `EMAIL_CONFIRMATION_URL` | `https://revende.net/confirmar-email` | Página do front que recebe o link |
 | `JAVA_OPTS` | heap a 60%, metaspace 128 MB, JIT só C1 | Cabe nos 512 MB e sobe mais rápido com CPU fracionada |
 | `SPRING_FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/demo` | Liga a vitrine de demonstração — ver abaixo |
 

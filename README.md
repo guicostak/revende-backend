@@ -27,9 +27,12 @@ que mostrar. Ela se reaplica a cada vez que a aplicação sobe. Ver `docs/Arquit
 > **Segredo JWT:** em produção defina `REVENDE_JWT_SECRET` (≥ 32 bytes). Sem a variável,
 > a aplicação usa um valor padrão **apenas para desenvolvimento**.
 
-## E-mail (recuperação de senha)
+## E-mail (confirmação de e-mail e recuperação de senha)
 
-Os e-mails saem por SMTP. Localmente, `docker compose up mail` sobe o **Mailpit**, que
+Com `RESEND_API_KEY` definida, os e-mails saem pela **API do Resend**, por HTTPS. É o caso de
+produção: o plano gratuito do Render bloqueia as portas de SMTP (25, 465 e 587).
+
+Sem a chave, saem por SMTP. Localmente, `docker compose up mail` sobe o **Mailpit**, que
 captura tudo sem entregar: caixa de entrada em `http://localhost:8025`. Os defaults já
 apontam para ele.
 
@@ -38,13 +41,17 @@ apontam para ele.
 | `MAIL_HOST` / `MAIL_PORT` | servidor SMTP | `localhost` / `1025` |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | credenciais do provedor | vazio |
 | `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | ligar em produção | `false` |
+| `RESEND_API_KEY` | liga o envio pelo Resend; só no painel do Render | vazio (usa SMTP) |
 | `MAIL_FROM` | remetente | `Revende <nao-responda@revende.net>` |
+| `EMAIL_CONFIRMATION_URL` | página do frontend que confirma o e-mail | `http://localhost:3000/confirmar-email` |
+| `EMAIL_CONFIRMATION_EXPIRATION_MS` | validade do link de confirmação | 48 h |
+| `EMAIL_CONFIRMATION_COOLDOWN_MS` | intervalo entre dois envios para a mesma conta | 1 min |
 | `PASSWORD_RESET_URL` | página do frontend que recebe o token | `http://localhost:3000/redefinir-senha` |
 | `PASSWORD_RESET_EXPIRATION_MS` | validade do link | 30 min |
 | `PASSWORD_RESET_COOLDOWN_MS` | intervalo entre pedidos da mesma conta | 1 min |
 
-> Em produção, sem SMTP configurado, o pedido continua respondendo 204, mas o e-mail não
-> sai — a falha aparece só no log. Configure o provedor antes de divulgar a função.
+> Se o envio falhar, a resposta não muda (o envio é assíncrono): a falha aparece só no
+> log, com o status do provedor e sem destinatário nem link.
 
 ## Endpoints
 
@@ -56,6 +63,9 @@ apontam para ele.
 | POST | `/api/auth/logout` | público | Revoga o refresh token desta sessão (sempre 204) |
 | POST | `/api/auth/forgot-password` | público | Envia link de redefinição de senha (sempre 204) |
 | POST | `/api/auth/reset-password` | público | Troca a senha com o token do link (204) |
+| POST | `/api/auth/confirm-email` | público | Confirma o e-mail com o token do link (204; 400 se inválido ou vencido) |
+| GET | `/api/me` | JWT | A conta de quem está logado: nome, nome público ("Ana S."), e-mail confirmado, cidade, desde quando |
+| POST | `/api/me/email-confirmation` | JWT | Manda um link novo de confirmação (204; 429 se o último saiu há menos de 1 min) |
 | GET | `/api/categorias` | público | Categorias de evento, na ordem de exibição |
 | GET | `/api/parceiros` | público | Plataformas que emitem ingresso e aceitam revenda, em ordem alfabética |
 | GET | `/api/events` | público | Eventos futuros, paginado (`?city=` `?name=`, somados) |

@@ -83,9 +83,18 @@ revende:
     expiration-ms: ${PASSWORD_RESET_EXPIRATION_MS:1800000}
     # Intervalo mínimo entre dois pedidos para a mesma conta: 1 minuto.
     cooldown-ms: ${PASSWORD_RESET_COOLDOWN_MS:60000}
+  email-confirmation:
+    # Link de confirmação: 48 horas. Um link novo substitui o anterior.
+    expiration-ms: ${EMAIL_CONFIRMATION_EXPIRATION_MS:172800000}
+    # Intervalo mínimo entre dois envios para a mesma conta: 1 minuto.
+    cooldown-ms: ${EMAIL_CONFIRMATION_COOLDOWN_MS:60000}
   mail:
     from: ${MAIL_FROM:Revende <nao-responda@revende.net>}
     reset-url: ${PASSWORD_RESET_URL:http://localhost:3000/redefinir-senha}
+    confirm-url: ${EMAIL_CONFIRMATION_URL:http://localhost:3000/confirmar-email}
+    # Com a chave, o e-mail sai pela API do Resend; vazia, por SMTP (Mailpit no local). O
+    # plano gratuito do Render bloqueia SMTP, então produção precisa da chave.
+    resend-api-key: ${RESEND_API_KEY:}
   cors:
     # Lista separada por vírgula. Em produção, o domínio real do front.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}

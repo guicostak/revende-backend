@@ -50,6 +50,19 @@ public class User {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified;
 
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    /** SHA-256 do link de confirmação; só o último link enviado vale. */
+    @Column(name = "email_verification_token_hash", length = 64)
+    private String emailVerificationTokenHash;
+
+    @Column(name = "email_verification_expires_at")
+    private Instant emailVerificationExpiresAt;
+
+    @Column(name = "email_verification_sent_at")
+    private Instant emailVerificationSentAt;
+
     @Column(length = 11)
     private String cpf;
 
@@ -86,4 +99,17 @@ public class User {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    /**
+     * Como a pessoa aparece para os outros: primeiro nome e inicial do último ("Ana S.").
+     * O nome completo só serve ao titular do ingresso e fica privado.
+     */
+    public String publicName() {
+        String[] partes = name.trim().split("\\s+");
+        if (partes.length == 1) {
+            return partes[0];
+        }
+        String ultimo = partes[partes.length - 1];
+        return partes[0] + " " + ultimo.substring(0, 1).toUpperCase() + ".";
+    }
 }

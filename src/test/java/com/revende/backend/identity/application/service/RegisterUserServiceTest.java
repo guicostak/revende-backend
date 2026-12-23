@@ -35,11 +35,14 @@ class RegisterUserServiceTest {
     @Mock
     private SessionIssuer sessionIssuer;
 
+    @Mock
+    private EmailConfirmationIssuer emailConfirmation;
+
     private RegisterUserService service;
 
     @BeforeEach
     void setUp() {
-        service = new RegisterUserService(users, passwordHasher, sessionIssuer);
+        service = new RegisterUserService(users, passwordHasher, sessionIssuer, emailConfirmation);
     }
 
     private RegisterUserCommand comando() {
@@ -68,6 +71,7 @@ class RegisterUserServiceTest {
         AuthenticatedUser resultado = service.register(comando());
 
         assertThat(resultado.userId()).isEqualTo(42L);
+        verify(emailConfirmation).issue(any(User.class), any());
         assertThat(resultado.token()).isEqualTo("token-jwt");
         assertThat(resultado.refreshToken()).isEqualTo("refresh-token");
         assertThat(resultado.name()).isEqualTo("Ana Souza");

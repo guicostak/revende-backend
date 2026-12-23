@@ -1,12 +1,14 @@
 package com.revende.backend.identity.adapter.web;
 
 import com.revende.backend.identity.adapter.web.dto.AuthResponse;
+import com.revende.backend.identity.adapter.web.dto.ConfirmEmailRequest;
 import com.revende.backend.identity.adapter.web.dto.ForgotPasswordRequest;
 import com.revende.backend.identity.adapter.web.dto.LoginRequest;
 import com.revende.backend.identity.adapter.web.dto.RefreshRequest;
 import com.revende.backend.identity.adapter.web.dto.RegisterRequest;
 import com.revende.backend.identity.adapter.web.dto.ResetPasswordRequest;
 import com.revende.backend.identity.application.port.AuthenticatedUser;
+import com.revende.backend.identity.application.port.ConfirmEmailUseCase;
 import com.revende.backend.identity.application.port.LoginCommand;
 import com.revende.backend.identity.application.port.LoginUseCase;
 import com.revende.backend.identity.application.port.LogoutUseCase;
@@ -37,6 +39,7 @@ public class AuthController {
     private final LogoutUseCase logout;
     private final RequestPasswordResetUseCase requestPasswordReset;
     private final ResetPasswordUseCase resetPassword;
+    private final ConfirmEmailUseCase confirmEmail;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
@@ -74,6 +77,13 @@ public class AuthController {
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         resetPassword.resetPassword(new ResetPasswordCommand(request.token(), request.password()));
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Público: o link de confirmação pode ser aberto num aparelho sem sessão. */
+    @PostMapping("/confirm-email")
+    public ResponseEntity<Void> confirmEmail(@Valid @RequestBody ConfirmEmailRequest request) {
+        confirmEmail.confirm(request.token());
         return ResponseEntity.noContent().build();
     }
 }

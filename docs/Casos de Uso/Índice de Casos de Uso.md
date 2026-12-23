@@ -22,6 +22,7 @@ antes, o que acontece, quais regras se aplicam e o que pode dar errado**.
 | UC-11 | [[UC-11 Cancelar anúncio]] | `DELETE /api/listings/{id}` | JWT (dono) |
 | UC-12 | [[UC-12 Pedir redefinição de senha]] | `POST /api/auth/forgot-password` | público |
 | UC-13 | [[UC-13 Redefinir senha]] | `POST /api/auth/reset-password` | público (token do link) |
+| UC-14 | [[UC-14 Confirmar e-mail]] | `POST /api/auth/confirm-email`, `POST /api/me/email-confirmation` | público (token do link) · JWT |
 
 ## O que ainda não existe
 

@@ -6,45 +6,24 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
-public class SmtpPasswordResetNotifier implements PasswordResetNotifierPort {
+public class PasswordResetMailNotifier implements PasswordResetNotifierPort {
 
     private static final String ASSUNTO = "Redefina sua senha da Revende";
 
-    private final JavaMailSender mailSender;
+    private final EmailSender sender;
     private final MailProperties mailProperties;
     private final PasswordResetProperties resetProperties;
 
     @Async
     @Override
     public void sendResetLink(String email, String name, String rawToken) {
-        SimpleMailMessage mensagem = new SimpleMailMessage();
-        mensagem.setFrom(mailProperties.from());
-        mensagem.setTo(email);
-        mensagem.setSubject(ASSUNTO);
-        mensagem.setText(corpo(name, link(rawToken)));
-
-        try {
-            mailSender.send(mensagem);
-        } catch (MailException e) {
-            // Sem e-mail, token ou link no log: só o suficiente para saber que o SMTP falhou.
-            log.error(
-                    "Falha ao enviar o e-mail de redefinição de senha: {}",
-                    e.getClass().getSimpleName());
-        }
-    }
-
-    private String link(String rawToken) {
-        return mailProperties.resetUrl() + "?token=" + URLEncoder.encode(rawToken, StandardCharsets.UTF_8);
+        String link = mailProperties.resetUrl() + "?token=" + URLEncoder.encode(rawToken, StandardCharsets.UTF_8);
+        sender.send(new EmailMessage(email, ASSUNTO, corpo(name, link)));
     }
 
     private String corpo(String name, String link) {

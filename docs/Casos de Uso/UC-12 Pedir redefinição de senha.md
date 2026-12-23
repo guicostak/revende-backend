@@ -34,7 +34,7 @@ Nenhuma. A rota é pública e responde igual para qualquer e-mail.
 ## Código
 
 `AuthController.forgotPassword` → `RequestPasswordResetService` → `PasswordResetTokenRepositoryPort`
-e `PasswordResetNotifierPort` (`SmtpPasswordResetNotifier`).
+e `PasswordResetNotifierPort` (`PasswordResetMailNotifier`, que envia pelo `EmailSender`: Resend ou SMTP).
 
 ## Testes
 

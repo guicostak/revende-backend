@@ -28,6 +28,11 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public Optional<User> findByEmailVerificationTokenHash(String tokenHash) {
+        return repository.findByEmailVerificationTokenHash(tokenHash);
+    }
+
+    @Override
     public User save(User user) {
         return repository.save(user);
     }

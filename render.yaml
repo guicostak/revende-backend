@@ -37,6 +37,12 @@ services:
         value: https://revende.net
       - key: PASSWORD_RESET_URL
         value: https://revende.net/redefinir-senha
+      - key: EMAIL_CONFIRMATION_URL
+        value: https://revende.net/confirmar-email
+      # O Render gratuito bloqueia SMTP: o e-mail sai pela API do Resend. A chave é
+      # cadastrada à mão no painel, nunca no repositório.
+      - key: RESEND_API_KEY
+        sync: false
       # O plano gratuito tem 512 MB e 0,1 CPU. O padrão do Dockerfile (75% da RAM para o
       # heap) deixa pouco para metaspace e threads; aqui o heap cede espaço, e o JIT para no
       # C1, que compila mais rápido com CPU fracionada.
