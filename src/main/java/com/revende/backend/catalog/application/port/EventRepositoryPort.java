@@ -10,7 +10,7 @@ public interface EventRepositoryPort {
 
     Optional<Event> findById(Long id);
 
-    PageResult<Event> findStartingAfter(Instant instant, EventFilter filter, PageQuery page);
+    PageResult<Event> findStartingAfter(Instant instant, EventFilter filter, OrdemDosEventos ordem, PageQuery page);
 
     Event save(Event event);
 }

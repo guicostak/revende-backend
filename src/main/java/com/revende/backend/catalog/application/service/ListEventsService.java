@@ -3,6 +3,7 @@ package com.revende.backend.catalog.application.service;
 import com.revende.backend.catalog.application.port.EventFilter;
 import com.revende.backend.catalog.application.port.EventRepositoryPort;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
+import com.revende.backend.catalog.application.port.OrdemDosEventos;
 import com.revende.backend.catalog.entity.Event;
 import com.revende.backend.shared.pagination.PageQuery;
 import com.revende.backend.shared.pagination.PageResult;
@@ -20,7 +21,7 @@ public class ListEventsService implements ListEventsUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResult<Event> listUpcoming(EventFilter filter, PageQuery page) {
-        return events.findStartingAfter(clock.instant(), filter, page);
+    public PageResult<Event> listUpcoming(EventFilter filter, OrdemDosEventos ordem, PageQuery page) {
+        return events.findStartingAfter(clock.instant(), filter, ordem, page);
     }
 }

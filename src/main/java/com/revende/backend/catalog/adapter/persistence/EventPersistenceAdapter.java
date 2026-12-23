@@ -2,6 +2,7 @@ package com.revende.backend.catalog.adapter.persistence;
 
 import com.revende.backend.catalog.application.port.EventFilter;
 import com.revende.backend.catalog.application.port.EventRepositoryPort;
+import com.revende.backend.catalog.application.port.OrdemDosEventos;
 import com.revende.backend.catalog.entity.Event;
 import com.revende.backend.shared.pagination.PageQuery;
 import com.revende.backend.shared.pagination.PageResult;
@@ -24,8 +25,9 @@ public class EventPersistenceAdapter implements EventRepositoryPort {
     }
 
     @Override
-    public PageResult<Event> findStartingAfter(Instant instant, EventFilter filter, PageQuery page) {
-        List<Event> events = search.page(instant, filter, page.page(), page.size());
+    public PageResult<Event> findStartingAfter(
+            Instant instant, EventFilter filter, OrdemDosEventos ordem, PageQuery page) {
+        List<Event> events = search.page(instant, filter, ordem, page.page(), page.size());
         // Página incompleta já diz o total: a contagem só vai ao banco quando precisa.
         long total = events.size() < page.size() && (page.page() == 0 || !events.isEmpty())
                 ? (long) page.page() * page.size() + events.size()

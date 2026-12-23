@@ -11,6 +11,7 @@ import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
 import com.revende.backend.catalog.application.port.ListarTiposDeIngressoUseCase;
 import com.revende.backend.catalog.application.port.NovoTipoDeIngresso;
+import com.revende.backend.catalog.application.port.OrdemDosEventos;
 import com.revende.backend.catalog.entity.Event;
 import com.revende.backend.catalog.entity.Parceiro;
 import com.revende.backend.shared.pagination.PageQuery;
@@ -43,15 +44,22 @@ public class EventController {
     private final ConsultarParceirosUseCase parceiros;
     private final ListarTiposDeIngressoUseCase tiposDeIngresso;
 
-    /** @param q trecho do nome, do local ou da cidade, sem diferença de acento nem de caixa */
+    /**
+     * @param q trecho do nome, do local ou da cidade, sem diferença de acento nem de caixa
+     * @param ordem {@code data} (padrão) ou {@code relevancia}, que é a RN-016
+     */
     @GetMapping
     public PageResult<EventResponse> list(
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) OrdemDosEventos ordem,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
         return listEvents
-                .listUpcoming(new EventFilter(city, q), PageQuery.of(page, size))
+                .listUpcoming(
+                        new EventFilter(city, q),
+                        ordem == null ? OrdemDosEventos.DATA : ordem,
+                        PageQuery.of(page, size))
                 .map(comParceiro(parceiros.buscarTodosPorId()));
     }
 

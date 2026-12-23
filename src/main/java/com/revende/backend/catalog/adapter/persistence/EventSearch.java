@@ -1,6 +1,7 @@
 package com.revende.backend.catalog.adapter.persistence;
 
 import com.revende.backend.catalog.application.port.EventFilter;
+import com.revende.backend.catalog.application.port.OrdemDosEventos;
 import com.revende.backend.catalog.entity.Event;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
@@ -19,6 +20,10 @@ import org.springframework.stereotype.Component;
  *
  * <p>SQL montado aqui, e não em `@Query`, porque o número de condições muda com a busca. Só a
  * estrutura varia; todo valor vai como parâmetro.
+ *
+ * <p>Na ordem por relevância (RN-016) esta consulta lê `ticket_listings`, tabela do
+ * Marketplace. É leitura para ordenar, só aqui: o Catalog não depende de classe do Marketplace,
+ * e passar a contagem por uma porta obrigaria a ordenar fora do banco, sem paginar.
  */
 @Component
 @RequiredArgsConstructor
@@ -27,12 +32,30 @@ class EventSearch {
     /** Mais que isso é frase, não busca: as palavras além do limite ficam de fora. */
     static final int MAX_PALAVRAS = 5;
 
+    /**
+     * Quantas pessoas vendem ingresso de cada evento agora. Pessoa, não anúncio: quem divide o
+     * mesmo lote em dez anúncios não empurra o evento para cima.
+     */
+    private static final String VENDEDORES_POR_EVENTO =
+            "SELECT event_id, count(DISTINCT seller_id) AS vendedores FROM ticket_listings"
+                    + " WHERE status = 'ATIVO' GROUP BY event_id";
+
+    /**
+     * RN-016: vendedores × 30 / (30 + dias até o evento). Daqui a um mês, o evento vale metade
+     * do que valeria hoje; sem ninguém vendendo, vale zero e cai para a ordem de data.
+     */
+    private static final String RELEVANCIA =
+            "coalesce(v.vendedores, 0) * 30.0 / (30 + extract(epoch FROM e.starts_at - ?1) / 86400)";
+
     private final EntityManager entityManager;
 
-    List<Event> page(Instant after, EventFilter filter, int page, int size) {
+    List<Event> page(Instant after, EventFilter filter, OrdemDosEventos ordem, int page, int size) {
         Where where = where(after, filter);
-        Query query = entityManager.createNativeQuery(
-                "SELECT e.* FROM events e WHERE " + where.sql() + " ORDER BY e.starts_at, e.id", Event.class);
+        String sql = ordem == OrdemDosEventos.RELEVANCIA
+                ? "SELECT e.* FROM events e LEFT JOIN (" + VENDEDORES_POR_EVENTO + ") v ON v.event_id = e.id"
+                        + " WHERE " + where.sql() + " ORDER BY " + RELEVANCIA + " DESC, e.starts_at, e.id"
+                : "SELECT e.* FROM events e WHERE " + where.sql() + " ORDER BY e.starts_at, e.id";
+        Query query = entityManager.createNativeQuery(sql, Event.class);
         where.bind(query);
         query.setFirstResult(page * size);
         query.setMaxResults(size);

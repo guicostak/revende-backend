@@ -8,7 +8,8 @@ codigo: src/main/java/com/revende/backend/catalog/adapter/persistence/EventSearc
 
 > `GET /api/events?city=&q=`: os dois filtros **se somam**. `q` procura cada palavra no nome,
 > no local e na cidade do evento, **em qualquer ordem**, sem diferença de acento nem de caixa.
-> Só evento que ainda não começou, paginado, por data e depois id.
+> Só evento que ainda não começou, paginado, por data e depois id — ou por relevância, com
+> `?ordem=relevancia` ([[RN-016 Eventos mais relevantes primeiro]]).
 
 ## Comportamento exato
 

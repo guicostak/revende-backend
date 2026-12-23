@@ -16,7 +16,7 @@ auth: público
 
 ## Regras
 
-[[RN-013 Busca de eventos por cidade ou nome]]
+[[RN-013 Busca de eventos por cidade ou nome]] · [[RN-016 Eventos mais relevantes primeiro]]
 
 ## Fluxos alternativos
 
@@ -50,3 +50,7 @@ Implementado. Os furos da v1 saíram:
 `?name=` virou `?q=`: cada palavra procurada no nome, no local e na cidade, em qualquer ordem,
 sem acento nem caixa, com índice de trigramas. É a busca do campo de evento do `/anunciar`.
 Detalhe em [[RN-013 Busca de eventos por cidade ou nome]].
+
+`?ordem=relevancia` (mesmo dia): primeiro os eventos com mais gente vendendo, com peso para
+o que acontece logo. São as sugestões do campo de evento antes de a pessoa digitar, e a ordem
+da busca dele. Detalhe em [[RN-016 Eventos mais relevantes primeiro]].

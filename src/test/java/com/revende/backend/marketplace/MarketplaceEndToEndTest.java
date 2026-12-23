@@ -328,6 +328,51 @@ class MarketplaceEndToEndTest {
     }
 
     @Test
+    void shouldPutTheEventsWithMoreSellersFirstWeighingHowSoonTheyHappen() throws Exception {
+        String bia = registrar("Bia", "bia@example.com");
+        String caio = registrar("Caio", "caio@example.com");
+
+        long vazio = criarEvento(bia, "Sem Ninguém Vendendo", "Palmas", "shows", 2);
+        long logo = criarEvento(bia, "Daqui a Pouco", "Palmas", "shows", 3);
+        long mes = criarEvento(bia, "Lote Dividido", "Palmas", "shows", 30);
+        long longe = criarEvento(bia, "Dois Vendendo", "Palmas", "shows", 60);
+
+        publicar(bia, logo, "Inteira", 1).andExpect(status().isCreated());
+        // Uma pessoa com três anúncios conta como uma: 1 × 30 / (30 + 30) = 0,5.
+        for (int i = 0; i < 3; i++) {
+            publicar(caio, mes, "Inteira", 1).andExpect(status().isCreated());
+        }
+        // Duas pessoas, mais longe: 2 × 30 / (30 + 60) ≈ 0,67. Daqui a 3 dias, uma vale ≈ 0,91.
+        publicar(bia, longe, "Inteira", 1).andExpect(status().isCreated());
+        publicar(caio, longe, "Meia-entrada", 1).andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/events").param("city", "Palmas").param("ordem", "relevancia"))
+                .andExpect(jsonPath(
+                        "$.content[*].name",
+                        contains("Daqui a Pouco", "Dois Vendendo", "Lote Dividido", "Sem Ninguém Vendendo")))
+                .andExpect(jsonPath("$.totalElements").value(4));
+        // Sem `ordem`, continua a agenda; a busca por palavras também ordena por relevância.
+        mockMvc.perform(get("/api/events").param("city", "Palmas"))
+                .andExpect(jsonPath(
+                        "$.content[*].name",
+                        contains("Sem Ninguém Vendendo", "Daqui a Pouco", "Lote Dividido", "Dois Vendendo")));
+        mockMvc.perform(get("/api/events").param("q", "palmas vend").param("ordem", "RELEVANCIA"))
+                .andExpect(jsonPath("$.content[*].name", contains("Dois Vendendo", "Sem Ninguém Vendendo")));
+        // Anúncio que saiu da vitrine não conta.
+        jdbc.update("UPDATE ticket_listings SET status = 'CANCELADO' WHERE event_id = ?", logo);
+        mockMvc.perform(get("/api/events").param("city", "Palmas").param("ordem", "relevancia"))
+                .andExpect(jsonPath("$.content[0].name").value("Dois Vendendo"))
+                .andExpect(jsonPath("$.content[3].name").value("Daqui a Pouco"));
+
+        mockMvc.perform(get("/api/events").param("ordem", "popular"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Valor inválido para 'ordem'."));
+
+        jdbc.update("DELETE FROM ticket_listings WHERE event_id IN (?, ?, ?, ?)", vazio, logo, mes, longe);
+        jdbc.update("DELETE FROM events WHERE id IN (?, ?, ?, ?)", vazio, logo, mes, longe);
+    }
+
+    @Test
     void shouldLinkTheEventToOneCuratedCategoryAndRejectAnyOther() throws Exception {
         String vendedor = registrar("Paula", "paula@example.com");
 
@@ -385,7 +430,12 @@ class MarketplaceEndToEndTest {
     }
 
     private long criarEvento(String token, String nome, String cidade, String categoria) throws Exception {
-        String data = Instant.now().plus(10, ChronoUnit.DAYS).toString();
+        return criarEvento(token, nome, cidade, categoria, 10);
+    }
+
+    private long criarEvento(String token, String nome, String cidade, String categoria, int diasAteOEvento)
+            throws Exception {
+        String data = Instant.now().plus(diasAteOEvento, ChronoUnit.DAYS).toString();
         return mockMvc.perform(post("/api/events")
                         .header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)

@@ -6,6 +6,6 @@ import com.revende.backend.shared.pagination.PageResult;
 
 public interface ListEventsUseCase {
 
-    /** Eventos que ainda não começaram, do mais próximo para o mais distante. */
-    PageResult<Event> listUpcoming(EventFilter filter, PageQuery page);
+    /** Eventos que ainda não começaram, na ordem pedida. */
+    PageResult<Event> listUpcoming(EventFilter filter, OrdemDosEventos ordem, PageQuery page);
 }

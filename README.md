@@ -68,7 +68,7 @@ apontam para ele.
 | POST | `/api/me/email-confirmation` | JWT | Manda um link novo de confirmação (204; 429 se o último saiu há menos de 1 min) |
 | GET | `/api/categorias` | público | Categorias de evento, na ordem de exibição |
 | GET | `/api/parceiros` | público | Plataformas que emitem ingresso e aceitam revenda, em ordem alfabética |
-| GET | `/api/events` | público | Eventos futuros, paginado (`?city=` e `?q=`, somados; `q` procura cada palavra no nome, local e cidade, sem acento) |
+| GET | `/api/events` | público | Eventos futuros, paginado (`?city=` e `?q=`, somados; `q` procura cada palavra no nome, local e cidade, sem acento; `?ordem=relevancia` põe primeiro quem tem mais gente vendendo, senão por data) |
 | GET | `/api/events/{id}` | público | Detalhe do evento, inclusive passado; traz `parceiro` e `aceitaAnuncio` |
 | GET | `/api/events/{id}/tipos-de-ingresso` | público | Os tipos de ingresso que o evento vende, na ordem dele |
 | POST | `/api/events` | JWT | Cria evento (data futura, `parceiro` obrigatório; `tiposDeIngresso` opcional, senão Inteira e Meia-entrada; registra quem criou) |
