@@ -68,14 +68,15 @@ apontam para ele.
 | POST | `/api/me/email-confirmation` | JWT | Manda um link novo de confirmação (204; 429 se o último saiu há menos de 1 min) |
 | GET | `/api/categorias` | público | Categorias de evento, na ordem de exibição |
 | GET | `/api/parceiros` | público | Plataformas que emitem ingresso e aceitam revenda, em ordem alfabética |
-| GET | `/api/events` | público | Eventos futuros, paginado (`?city=` `?name=`, somados) |
+| GET | `/api/events` | público | Eventos futuros, paginado (`?city=` e `?q=`, somados; `q` procura cada palavra no nome, local e cidade, sem acento) |
 | GET | `/api/events/{id}` | público | Detalhe do evento, inclusive passado; traz `parceiro` e `aceitaAnuncio` |
-| POST | `/api/events` | JWT | Cria evento (data futura, `parceiro` obrigatório; registra quem criou) |
+| GET | `/api/events/{id}/tipos-de-ingresso` | público | Os tipos de ingresso que o evento vende, na ordem dele |
+| POST | `/api/events` | JWT | Cria evento (data futura, `parceiro` obrigatório; `tiposDeIngresso` opcional, senão Inteira e Meia-entrada; registra quem criou) |
 | GET | `/api/listings` | público | Vitrine paginada: ativos de evento futuro (`?eventId=` `?city=` `?q=` `?categoria=<slug>`; `?onePerEvent=true` deixa só o mais barato de cada evento, com `eventOfferCount`) |
 | GET | `/api/listings/cities` | público | Cidades com anúncio na vitrine |
 | GET | `/api/listings/{id}` | público | Detalhe do anúncio, em qualquer situação |
 | GET | `/api/listings/me` | JWT | Meus anúncios, paginado, em qualquer situação |
-| POST | `/api/listings` | JWT | Publica ingresso para revenda |
+| POST | `/api/listings` | JWT | Publica ingresso para revenda (`tipoDeIngressoId`, do mesmo evento) |
 | PATCH | `/api/listings/{id}/sold` | JWT (dono) | Marca como vendido |
 | DELETE | `/api/listings/{id}` | JWT (dono) | Cancela anúncio |
 

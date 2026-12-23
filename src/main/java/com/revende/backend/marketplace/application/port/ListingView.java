@@ -1,7 +1,6 @@
 package com.revende.backend.marketplace.application.port;
 
 import com.revende.backend.marketplace.model.ListingStatus;
-import com.revende.backend.marketplace.model.TicketType;
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -16,7 +15,7 @@ public record ListingView(
         String sellerName,
         /** Foto pública de quem vende; nula quando a pessoa não cadastrou uma. */
         String sellerPictureUrl,
-        TicketType ticketType,
+        TipoDeIngressoDoAnuncio tipoDeIngresso,
         BigDecimal originalPrice,
         BigDecimal price,
         int quantity,

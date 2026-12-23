@@ -59,22 +59,83 @@ WHERE e.id BETWEEN 9001 AND 9999
   AND p.slug = (ARRAY['sympla', 'eventim', 'ticketmaster', 'ingresso-com', 'ingresse',
                       'bilheteria-digital', 'blueticket', 'uhuu'])[1 + e.id % 8];
 
+-- Tipos de ingresso de cada evento de exemplo: a lista é do evento (V13), e cada anúncio aponta
+-- para um deles pelo nome. A tabela temporária serve duas vezes: para gravar os tipos e para
+-- apagar os que sobraram de uma versão anterior deste arquivo (ou os Inteira/Meia-entrada que
+-- a V13 criou), desde que nenhum anúncio de verdade os use.
+DROP TABLE IF EXISTS tipos_exemplo;
+CREATE TEMPORARY TABLE tipos_exemplo (event_id BIGINT, nome VARCHAR(80), meia_entrada BOOLEAN, ordem INTEGER);
+INSERT INTO tipos_exemplo (event_id, nome, meia_entrada, ordem) VALUES
+    (9001, 'Pista', FALSE, 1),
+    (9001, 'Pista — Meia-entrada', TRUE, 2),
+    (9001, 'Pista Premium', FALSE, 3),
+    (9001, 'Área VIP', FALSE, 4),
+    (9001, 'Backstage', FALSE, 5),
+    (9002, 'Pista', FALSE, 1),
+    (9002, 'Pista — Meia-entrada', TRUE, 2),
+    (9002, 'Pista Premium', FALSE, 3),
+    (9002, 'Cadeira Superior', FALSE, 4),
+    (9002, 'Camarote', FALSE, 5),
+    (9003, 'Pista', FALSE, 1),
+    (9003, 'Pista — Meia-entrada', TRUE, 2),
+    (9003, 'Pista Premium', FALSE, 3),
+    (9003, 'Cadeira Superior', FALSE, 4),
+    (9003, 'Camarote', FALSE, 5),
+    (9004, 'Plateia', FALSE, 1),
+    (9004, 'Plateia — Meia-entrada', TRUE, 2),
+    (9004, 'Balcão', FALSE, 3),
+    (9005, 'Plateia', FALSE, 1),
+    (9005, 'Plateia — Meia-entrada', TRUE, 2),
+    (9005, 'Balcão', FALSE, 3),
+    (9005, 'Frisa', FALSE, 4),
+    (9006, 'Pista', FALSE, 1),
+    (9006, 'Pista — Meia-entrada', TRUE, 2),
+    (9006, 'Área VIP', FALSE, 3),
+    (9007, 'Plateia', FALSE, 1),
+    (9007, 'Plateia — Meia-entrada', TRUE, 2),
+    (9007, 'Mesa na frente do palco', FALSE, 3),
+    (9008, 'Plateia', FALSE, 1),
+    (9008, 'Plateia — Meia-entrada', TRUE, 2),
+    (9008, 'Balcão', FALSE, 3),
+    (9009, 'Pista', FALSE, 1),
+    (9009, 'Pista — Meia-entrada', TRUE, 2),
+    (9009, 'Pista Premium', FALSE, 3),
+    (9009, 'Área VIP', FALSE, 4),
+    (9009, 'Backstage', FALSE, 5);
+
+INSERT INTO tipos_de_ingresso (event_id, nome, meia_entrada, ordem)
+SELECT d.event_id, d.nome, d.meia_entrada, d.ordem
+FROM tipos_exemplo d
+JOIN events e ON e.id = d.event_id
+ON CONFLICT (event_id, nome) DO UPDATE SET meia_entrada = EXCLUDED.meia_entrada, ordem = EXCLUDED.ordem;
+
 INSERT INTO ticket_listings
-    (id, event_id, seller_id, ticket_type, original_price, price, quantity, description, status, created_at, updated_at)
-VALUES
-    (9001, 9001, 9002, 'INTEIRA',   480.00, 390.00, 1, 'Pista, dia único. Não vou conseguir ir por causa do trabalho.', 'ATIVO', now() - interval '2 days', now()),
-    (9002, 9001, 9003, 'MEIA',      240.00, 240.00, 2, 'Meia-entrada: quem for usar precisa ter direito ao benefício.', 'ATIVO', now() - interval '5 hours', now()),
-    (9003, 9001, 9004, 'VIP',       950.00, 820.00, 2, 'Área VIP com open bar. Transfiro pelo app oficial.', 'ATIVO', now() - interval '1 day', now()),
-    (9004, 9002, 9001, 'INTEIRA',   320.00, 260.00, 3, NULL, 'ATIVO', now() - interval '3 days', now()),
-    (9005, 9002, 9002, 'INTEIRA',   320.00, 300.00, 1, 'Pista premium.', 'ATIVO', now() - interval '20 hours', now()),
-    (9006, 9003, 9004, 'INTEIRA',    90.00,  70.00, 2, NULL, 'ATIVO', now() - interval '4 days', now()),
-    (9007, 9004, 9001, 'INTEIRA',   180.00, 150.00, 2, 'Plateia, fileira F.', 'ATIVO', now() - interval '6 days', now()),
-    (9008, 9005, 9003, 'INTEIRA',   290.00, 290.00, 4, 'Plateia central. Vendo os quatro juntos ou separados.', 'ATIVO', now() - interval '8 days', now()),
-    (9009, 9005, 9002, 'MEIA',      145.00, 120.00, 1, NULL, 'ATIVO', now() - interval '12 hours', now()),
-    (9010, 9006, 9004, 'INTEIRA',   220.00, 150.00, 2, 'Segundo lote.', 'ATIVO', now() - interval '2 days', now()),
-    (9011, 9007, 9001, 'INTEIRA',   120.00, 100.00, 2, NULL, 'ATIVO', now() - interval '9 days', now()),
-    (9012, 9008, 9002, 'INTEIRA',   200.00, 180.00, 2, 'Balcão, visão completa do palco.', 'ATIVO', now() - interval '1 day', now()),
-    (9013, 9002, 9003, 'INTEIRA',   320.00, 280.00, 1, NULL, 'VENDIDO', now() - interval '10 days', now()),
-    (9014, 9004, 9004, 'VIP',       400.00, 350.00, 1, NULL, 'CANCELADO', now() - interval '7 days', now()),
-    (9015, 9009, 9001, 'INTEIRA',   150.00, 120.00, 2, NULL, 'ATIVO', now() - interval '15 days', now())
-ON CONFLICT (id) DO NOTHING;
+    (id, event_id, seller_id, tipo_de_ingresso_id, original_price, price, quantity, description, status, created_at, updated_at)
+SELECT v.id, v.evento, v.vendedor, t.id, v.original, v.preco, v.quantidade, v.descricao, v.status, v.criado, v.atualizado
+FROM (VALUES
+    (9001, 9001, 9002, 'Pista',   480.00, 390.00, 1, 'Pista, dia único. Não vou conseguir ir por causa do trabalho.', 'ATIVO', now() - interval '2 days', now()),
+    (9002, 9001, 9003, 'Pista — Meia-entrada',      240.00, 240.00, 2, 'Meia-entrada: quem for usar precisa ter direito ao benefício.', 'ATIVO', now() - interval '5 hours', now()),
+    (9003, 9001, 9004, 'Área VIP',       950.00, 820.00, 2, 'Área VIP com open bar. Transfiro pelo app oficial.', 'ATIVO', now() - interval '1 day', now()),
+    (9004, 9002, 9001, 'Pista',   320.00, 260.00, 3, NULL, 'ATIVO', now() - interval '3 days', now()),
+    (9005, 9002, 9002, 'Pista Premium',   320.00, 300.00, 1, 'Pista premium.', 'ATIVO', now() - interval '20 hours', now()),
+    (9006, 9003, 9004, 'Pista',    90.00,  70.00, 2, NULL, 'ATIVO', now() - interval '4 days', now()),
+    (9007, 9004, 9001, 'Plateia',   180.00, 150.00, 2, 'Plateia, fileira F.', 'ATIVO', now() - interval '6 days', now()),
+    (9008, 9005, 9003, 'Plateia',   290.00, 290.00, 4, 'Plateia central. Vendo os quatro juntos ou separados.', 'ATIVO', now() - interval '8 days', now()),
+    (9009, 9005, 9002, 'Plateia — Meia-entrada',      145.00, 120.00, 1, NULL, 'ATIVO', now() - interval '12 hours', now()),
+    (9010, 9006, 9004, 'Pista',   220.00, 150.00, 2, 'Segundo lote.', 'ATIVO', now() - interval '2 days', now()),
+    (9011, 9007, 9001, 'Plateia',   120.00, 100.00, 2, NULL, 'ATIVO', now() - interval '9 days', now()),
+    (9012, 9008, 9002, 'Plateia',   200.00, 180.00, 2, 'Balcão, visão completa do palco.', 'ATIVO', now() - interval '1 day', now()),
+    (9013, 9002, 9003, 'Pista',   320.00, 280.00, 1, NULL, 'VENDIDO', now() - interval '10 days', now()),
+    (9014, 9004, 9004, 'Balcão',       400.00, 350.00, 1, NULL, 'CANCELADO', now() - interval '7 days', now()),
+    (9015, 9009, 9001, 'Pista',   150.00, 120.00, 2, NULL, 'ATIVO', now() - interval '15 days', now())
+) AS v(id, evento, vendedor, tipo, original, preco, quantidade, descricao, status, criado, atualizado)
+JOIN tipos_de_ingresso t ON t.event_id = v.evento AND t.nome = v.tipo
+-- Anúncio que já existe passa para o tipo novo; o resto dele fica como está.
+ON CONFLICT (id) DO UPDATE SET tipo_de_ingresso_id = EXCLUDED.tipo_de_ingresso_id;
+
+DELETE FROM tipos_de_ingresso t
+WHERE t.event_id BETWEEN 9001 AND 9999
+  AND NOT EXISTS (SELECT 1 FROM tipos_exemplo d WHERE d.event_id = t.event_id AND d.nome = t.nome)
+  AND NOT EXISTS (SELECT 1 FROM ticket_listings l WHERE l.tipo_de_ingresso_id = t.id);
+
+DROP TABLE tipos_exemplo;

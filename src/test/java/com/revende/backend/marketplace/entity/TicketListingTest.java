@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.revende.backend.marketplace.model.ListingNotActiveException;
 import com.revende.backend.marketplace.model.ListingStatus;
 import com.revende.backend.marketplace.model.NotListingOwnerException;
-import com.revende.backend.marketplace.model.TicketType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -20,14 +19,7 @@ class TicketListingTest {
 
     private TicketListing publish() {
         return TicketListing.publish(
-                1L,
-                SELLER,
-                TicketType.INTEIRA,
-                new BigDecimal("200.00"),
-                new BigDecimal("150.00"),
-                2,
-                null,
-                PUBLISHED_AT);
+                1L, SELLER, 11L, new BigDecimal("200.00"), new BigDecimal("150.00"), 2, null, PUBLISHED_AT);
     }
 
     @Test

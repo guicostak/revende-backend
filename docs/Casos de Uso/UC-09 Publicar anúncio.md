@@ -16,7 +16,7 @@ Usuário autenticado ([[RN-003 Sessão stateless por JWT]]) e [[Evento]] já cad
 
 ## Fluxo principal
 
-1. Envia `eventId`, `ticketType`, `originalPrice`, `price`, `quantity`, `description`.
+1. Envia `eventId`, `tipoDeIngressoId`, `originalPrice`, `price`, `quantity`, `description`.
 2. Sistema resolve o vendedor pelo token e carrega o evento. O evento precisa ter parceiro
    que aceite revenda, e o organizador não pode ter proibido a troca de titular — sem isso
    a garantia não tem como conferir a entrega ([[Parceiros e transferência do ingresso]]).
@@ -36,7 +36,7 @@ Usuário autenticado ([[RN-003 Sessão stateless por JWT]]) e [[Evento]] já cad
 | `eventId` inexistente | 404 ✅ | |
 | Evento sem parceiro que aceite revenda | 409 ✅ | |
 | Preço ou quantidade ≤ 0 | 400 ✅ | |
-| `ticketType` inválido | erro de desserialização → 400/500 inconsistente | 400 com o valor aceito |
+| Tipo de ingresso de outro evento | 400 em `tipoDeIngressoId` ✅ | |
 | Evento já ocorrido | **aceito** | recusar (regra a decidir) |
 
 ## Alvo hexagonal
@@ -61,3 +61,9 @@ sem token → 401 · o vendedor gravado é **o do token**, nunca um id vindo do 
 Implementado. Vendedor vem **só do token**. Evento inexistente → **404**; evento que já
 começou → **409**. `ticketType` inválido → **400** listando os valores aceitos. Quantidade
 de 1 a 20. Transação explícita no caso de uso.
+
+## Na v3 (2026-12-23)
+
+`ticketType` saiu: o corpo leva `tipoDeIngressoId`, um dos tipos que o evento vende
+(`GET /api/events/{id}/tipos-de-ingresso`). Tipo de outro evento ou inexistente → **400** no
+campo `tipoDeIngressoId`. Ver [[Tipo de Ingresso]].

@@ -1,6 +1,5 @@
 package com.revende.backend.marketplace.adapter.web.dto;
 
-import com.revende.backend.marketplace.model.TicketType;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -12,7 +11,8 @@ import java.math.BigDecimal;
 /** Sem `sellerId`: quem vende é sempre o dono do token. */
 public record PublishListingRequest(
         @NotNull(message = "Escolha o evento.") @Positive(message = "Evento inválido.") Long eventId,
-        @NotNull(message = "Escolha o tipo de ingresso.") TicketType ticketType,
+        @NotNull(message = "Escolha o tipo de ingresso.") @Positive(message = "Tipo de ingresso inválido.")
+                Long tipoDeIngressoId,
         @NotNull(message = "Informe o preço original.")
                 @Positive(message = "O preço original precisa ser maior que zero.")
                 @Digits(integer = 8, fraction = 2, message = "Use no máximo duas casas decimais.")

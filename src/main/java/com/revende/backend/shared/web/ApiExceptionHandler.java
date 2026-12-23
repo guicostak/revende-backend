@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.revende.backend.catalog.application.CategoriaNaoEncontradaException;
 import com.revende.backend.catalog.application.EventNotFoundException;
 import com.revende.backend.catalog.application.ParceiroNaoEncontradoException;
+import com.revende.backend.catalog.application.TiposDeIngressoRepetidosException;
 import com.revende.backend.identity.application.AccountNotFoundException;
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
 import com.revende.backend.identity.application.EmailConfirmationCooldownException;
@@ -16,6 +17,7 @@ import com.revende.backend.marketplace.application.EventAlreadyStartedException;
 import com.revende.backend.marketplace.application.EventoSemRevendaException;
 import com.revende.backend.marketplace.application.ListingEventNotFoundException;
 import com.revende.backend.marketplace.application.ListingNotFoundException;
+import com.revende.backend.marketplace.application.TipoDeIngressoInvalidoException;
 import com.revende.backend.marketplace.model.ListingNotActiveException;
 import com.revende.backend.marketplace.model.NotListingOwnerException;
 import java.util.Arrays;
@@ -54,6 +56,25 @@ public class ApiExceptionHandler {
                         HttpStatus.BAD_REQUEST.value(),
                         "Alguns campos estão inválidos.",
                         Map.of("categoria", exception.getMessage())));
+    }
+
+    @ExceptionHandler(TiposDeIngressoRepetidosException.class)
+    public ResponseEntity<ErrorResponse> handleTiposRepetidos(TiposDeIngressoRepetidosException exception) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.ofValidation(
+                        HttpStatus.BAD_REQUEST.value(),
+                        "Alguns campos estão inválidos.",
+                        Map.of("tiposDeIngresso", exception.getMessage())));
+    }
+
+    // Tipo de outro evento ou que não existe: erro no campo, como o de categoria fora da lista.
+    @ExceptionHandler(TipoDeIngressoInvalidoException.class)
+    public ResponseEntity<ErrorResponse> handleTipoDeIngressoInvalido(TipoDeIngressoInvalidoException exception) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.ofValidation(
+                        HttpStatus.BAD_REQUEST.value(),
+                        "Alguns campos estão inválidos.",
+                        Map.of("tipoDeIngressoId", exception.getMessage())));
     }
 
     @ExceptionHandler(ParceiroNaoEncontradoException.class)

@@ -83,7 +83,7 @@ public class ListingController {
         ListingView published = publishListing.publish(new PublishListingCommand(
                 principal.userId(),
                 request.eventId(),
-                request.ticketType(),
+                request.tipoDeIngressoId(),
                 request.originalPrice(),
                 request.price(),
                 request.quantity(),

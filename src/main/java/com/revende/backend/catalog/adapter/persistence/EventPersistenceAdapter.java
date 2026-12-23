@@ -6,20 +6,17 @@ import com.revende.backend.catalog.entity.Event;
 import com.revende.backend.shared.pagination.PageQuery;
 import com.revende.backend.shared.pagination.PageResult;
 import java.time.Instant;
-import java.util.Locale;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class EventPersistenceAdapter implements EventRepositoryPort {
 
-    private static final String ANY = "";
-
     private final EventJpaRepository repository;
+    private final EventSearch search;
 
     @Override
     public Optional<Event> findById(Long id) {
@@ -28,13 +25,12 @@ public class EventPersistenceAdapter implements EventRepositoryPort {
 
     @Override
     public PageResult<Event> findStartingAfter(Instant instant, EventFilter filter, PageQuery page) {
-        String namePattern = filter.name() == null ? ANY : "%" + filter.name().toLowerCase(Locale.ROOT) + "%";
-        Page<Event> result = repository.findUpcoming(
-                instant,
-                filter.city() == null ? ANY : filter.city(),
-                namePattern,
-                PageRequest.of(page.page(), page.size()));
-        return PageResult.of(result.getContent(), page, result.getTotalElements());
+        List<Event> events = search.page(instant, filter, page.page(), page.size());
+        // Página incompleta já diz o total: a contagem só vai ao banco quando precisa.
+        long total = events.size() < page.size() && (page.page() == 0 || !events.isEmpty())
+                ? (long) page.page() * page.size() + events.size()
+                : search.count(instant, filter);
+        return PageResult.of(events, page, total);
     }
 
     @Override

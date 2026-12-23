@@ -8,7 +8,11 @@ public interface ListingRow {
 
     Long getId();
 
-    String getTicketType();
+    Long getTipoDeIngressoId();
+
+    String getTipoDeIngressoNome();
+
+    Boolean getTipoDeIngressoMeiaEntrada();
 
     BigDecimal getOriginalPrice();
 

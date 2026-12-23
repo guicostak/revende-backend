@@ -2,8 +2,8 @@ package com.revende.backend.marketplace.adapter.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.revende.backend.marketplace.application.port.ListingView;
+import com.revende.backend.marketplace.application.port.TipoDeIngressoDoAnuncio;
 import com.revende.backend.marketplace.model.ListingStatus;
-import com.revende.backend.marketplace.model.TicketType;
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -14,7 +14,7 @@ public record ListingResponse(
         Long sellerId,
         String sellerName,
         String sellerPictureUrl,
-        TicketType ticketType,
+        TipoDeIngressoDoAnuncio tipoDeIngresso,
         BigDecimal originalPrice,
         BigDecimal price,
         int quantity,
@@ -30,7 +30,7 @@ public record ListingResponse(
                 view.sellerId(),
                 view.sellerName(),
                 view.sellerPictureUrl(),
-                view.ticketType(),
+                view.tipoDeIngresso(),
                 view.originalPrice(),
                 view.price(),
                 view.quantity(),

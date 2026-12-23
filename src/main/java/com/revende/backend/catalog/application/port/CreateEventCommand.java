@@ -1,6 +1,7 @@
 package com.revende.backend.catalog.application.port;
 
 import java.time.Instant;
+import java.util.List;
 
 public record CreateEventCommand(
         Long requesterId,
@@ -11,4 +12,6 @@ public record CreateEventCommand(
         String city,
         String categoriaSlug,
         String parceiroSlug,
-        String imageUrl) {}
+        String imageUrl,
+        /** Nulo: o evento nasce com Inteira e Meia-entrada. */
+        List<NovoTipoDeIngresso> tiposDeIngresso) {}

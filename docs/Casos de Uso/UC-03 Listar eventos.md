@@ -44,3 +44,9 @@ Implementado. Os furos da v1 saíram:
 - **paginado** (`page`, `size` até 60) com ordem explícita: data do evento, depois id;
 - `city` e `name` **se somam** — nenhum filtro é ignorado em silêncio;
 - só **evento futuro** aparece; o passado continua acessível por [[UC-04 Detalhar evento]].
+
+## Na v3 (2026-12-23)
+
+`?name=` virou `?q=`: cada palavra procurada no nome, no local e na cidade, em qualquer ordem,
+sem acento nem caixa, com índice de trigramas. É a busca do campo de evento do `/anunciar`.
+Detalhe em [[RN-013 Busca de eventos por cidade ou nome]].

@@ -1,14 +1,15 @@
 package com.revende.backend.catalog.application.port;
 
 /**
- * Critério da busca de eventos. Os dois filtros se somam: cidade exata e trecho do nome,
- * ambos sem diferença de caixa. Nulo ou em branco é "sem filtro".
+ * Critério da busca de eventos. Os dois filtros se somam: cidade exata, sem diferença de
+ * caixa, e `busca`, um trecho do nome, do local ou da cidade, sem diferença de caixa nem de
+ * acento. Nulo ou em branco é "sem filtro".
  */
-public record EventFilter(String city, String name) {
+public record EventFilter(String city, String busca) {
 
     public EventFilter {
         city = blankToNull(city);
-        name = blankToNull(name);
+        busca = blankToNull(busca);
     }
 
     private static String blankToNull(String value) {

@@ -15,7 +15,6 @@ import com.revende.backend.marketplace.application.port.ListingView;
 import com.revende.backend.marketplace.entity.TicketListing;
 import com.revende.backend.marketplace.model.ListingStatus;
 import com.revende.backend.marketplace.model.NotListingOwnerException;
-import com.revende.backend.marketplace.model.TicketType;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
@@ -44,8 +43,7 @@ class ListingTransitionServicesTest {
 
     @BeforeEach
     void setUp() {
-        listing = TicketListing.publish(
-                1L, 7L, TicketType.INTEIRA, BigDecimal.TEN, BigDecimal.ONE, 1, null, NOW.minusSeconds(60));
+        listing = TicketListing.publish(1L, 7L, 11L, BigDecimal.TEN, BigDecimal.ONE, 1, null, NOW.minusSeconds(60));
     }
 
     @Test

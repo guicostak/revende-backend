@@ -3,6 +3,7 @@ package com.revende.backend.marketplace.application.service;
 import com.revende.backend.marketplace.application.EventAlreadyStartedException;
 import com.revende.backend.marketplace.application.EventoSemRevendaException;
 import com.revende.backend.marketplace.application.ListingEventNotFoundException;
+import com.revende.backend.marketplace.application.TipoDeIngressoInvalidoException;
 import com.revende.backend.marketplace.application.port.EventLookupPort;
 import com.revende.backend.marketplace.application.port.EventoParaAnunciar;
 import com.revende.backend.marketplace.application.port.ListingQueryPort;
@@ -38,11 +39,14 @@ public class PublishListingService implements PublishListingUseCase {
         if (!evento.aceitaAnuncio()) {
             throw new EventoSemRevendaException();
         }
+        if (!evento.vende(command.tipoDeIngressoId())) {
+            throw new TipoDeIngressoInvalidoException();
+        }
 
         TicketListing saved = listings.save(TicketListing.publish(
                 command.eventId(),
                 command.sellerId(),
-                command.ticketType(),
+                command.tipoDeIngressoId(),
                 command.originalPrice(),
                 command.price(),
                 command.quantity(),

@@ -2,12 +2,15 @@ package com.revende.backend.catalog.adapter.web;
 
 import com.revende.backend.catalog.adapter.web.dto.CreateEventRequest;
 import com.revende.backend.catalog.adapter.web.dto.EventResponse;
+import com.revende.backend.catalog.adapter.web.dto.TipoDeIngressoResponse;
 import com.revende.backend.catalog.application.port.ConsultarParceirosUseCase;
 import com.revende.backend.catalog.application.port.CreateEventCommand;
 import com.revende.backend.catalog.application.port.CreateEventUseCase;
 import com.revende.backend.catalog.application.port.EventFilter;
 import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
+import com.revende.backend.catalog.application.port.ListarTiposDeIngressoUseCase;
+import com.revende.backend.catalog.application.port.NovoTipoDeIngresso;
 import com.revende.backend.catalog.entity.Event;
 import com.revende.backend.catalog.entity.Parceiro;
 import com.revende.backend.shared.pagination.PageQuery;
@@ -15,6 +18,7 @@ import com.revende.backend.shared.pagination.PageResult;
 import com.revende.backend.shared.security.AuthenticatedPrincipal;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
@@ -37,21 +41,31 @@ public class EventController {
     private final GetEventUseCase getEvent;
     private final CreateEventUseCase createEvent;
     private final ConsultarParceirosUseCase parceiros;
+    private final ListarTiposDeIngressoUseCase tiposDeIngresso;
 
+    /** @param q trecho do nome, do local ou da cidade, sem diferença de acento nem de caixa */
     @GetMapping
     public PageResult<EventResponse> list(
             @RequestParam(required = false) String city,
-            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
         return listEvents
-                .listUpcoming(new EventFilter(city, name), PageQuery.of(page, size))
+                .listUpcoming(new EventFilter(city, q), PageQuery.of(page, size))
                 .map(comParceiro(parceiros.buscarTodosPorId()));
     }
 
     @GetMapping("/{id}")
     public EventResponse get(@PathVariable Long id) {
         return comParceiro(parceiros.buscarTodosPorId()).apply(getEvent.get(id));
+    }
+
+    /** Os tipos de ingresso que o evento vende, na ordem dele. Quem anuncia escolhe daqui. */
+    @GetMapping("/{id}/tipos-de-ingresso")
+    public List<TipoDeIngressoResponse> tiposDeIngresso(@PathVariable Long id) {
+        return tiposDeIngresso.doEvento(id).stream()
+                .map(TipoDeIngressoResponse::from)
+                .toList();
     }
 
     @PostMapping
@@ -66,7 +80,12 @@ public class EventController {
                 request.city(),
                 request.categoria(),
                 request.parceiro(),
-                request.imageUrl()));
+                request.imageUrl(),
+                request.tiposDeIngresso() == null
+                        ? null
+                        : request.tiposDeIngresso().stream()
+                                .map(tipo -> new NovoTipoDeIngresso(tipo.nome(), tipo.meiaEntrada()))
+                                .toList()));
         return ResponseEntity.created(URI.create("/api/events/" + created.getId()))
                 .body(comParceiro(parceiros.buscarTodosPorId()).apply(created));
     }

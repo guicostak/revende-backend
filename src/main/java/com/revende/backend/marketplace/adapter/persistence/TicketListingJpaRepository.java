@@ -19,7 +19,8 @@ public interface TicketListingJpaRepository extends JpaRepository<TicketListing,
 
     String VIEW_COLUMNS =
             """
-            l.id AS "id", l.ticket_type AS "ticketType", l.original_price AS "originalPrice",
+            l.id AS "id", t.id AS "tipoDeIngressoId", t.nome AS "tipoDeIngressoNome",
+                   t.meia_entrada AS "tipoDeIngressoMeiaEntrada", l.original_price AS "originalPrice",
                    l.price AS "price", l.quantity AS "quantity", l.description AS "description",
                    l.status AS "status", l.created_at AS "createdAt",
                    e.id AS "eventId", e.name AS "eventName", e.description AS "eventDescription",
@@ -36,6 +37,7 @@ public interface TicketListingJpaRepository extends JpaRepository<TicketListing,
             FROM ticket_listings l
             JOIN events e ON e.id = l.event_id
             JOIN users u ON u.id = l.seller_id
+            JOIN tipos_de_ingresso t ON t.id = l.tipo_de_ingresso_id
             """;
 
     String WHERE_ACTIVE =

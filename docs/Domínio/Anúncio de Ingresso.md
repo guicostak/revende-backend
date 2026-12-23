@@ -16,7 +16,7 @@ codigo: src/main/java/com/revende/backend/model/TicketListing.java
 | `id` | Long | gerado | |
 | `event` | [[Evento]] | sim | `@ManyToOne` **EAGER** → N+1, dívida nº 6 |
 | `seller` | [[Usuário]] | sim | `@ManyToOne` **EAGER** |
-| `ticketType` | [[Tipo de Ingresso]] | sim | enum, gravado como `STRING` |
+| `tipoDeIngressoId` | [[Tipo de Ingresso]] | sim | um dos tipos **do mesmo evento** (FK composta, V13) |
 | `originalPrice` | BigDecimal | sim, > 0 | declarado, sem prova |
 | `price` | BigDecimal | sim, > 0 | livre — [[RN-004 Preço de revenda é livre]] |
 | `quantity` | Integer | sim, > 0 | default 1 — [[RN-009 Lote de ingressos é indivisível]] |

@@ -16,7 +16,7 @@ ambos referenciados por ID.
 ## Modelo
 
 - [[Anúncio de Ingresso]] — agregado raiz
-- [[Status do Anúncio]] · [[Tipo de Ingresso]] — value objects do agregado
+- [[Status do Anúncio]] — value object do agregado · [[Tipo de Ingresso]] — do catálogo; o anúncio guarda o id e confere que é do evento
 
 ## Regras
 

@@ -13,6 +13,7 @@ import com.revende.backend.catalog.application.port.CreateEventUseCase;
 import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
 import com.revende.backend.catalog.application.port.ListarCategoriasUseCase;
+import com.revende.backend.catalog.application.port.ListarTiposDeIngressoUseCase;
 import com.revende.backend.identity.application.port.ConfirmEmailUseCase;
 import com.revende.backend.identity.application.port.GetMyAccountUseCase;
 import com.revende.backend.identity.application.port.LoginUseCase;
@@ -121,6 +122,9 @@ class SecurityConfigTest {
     @MockBean
     private CancelListingUseCase cancelListing;
 
+    @MockBean
+    private ListarTiposDeIngressoUseCase tiposDeIngresso;
+
     // O filtro JWT depende do cache. Mockado e sem stub, ele devolve Optional vazio para
     // qualquer id — ou seja, nenhuma requisição fica autenticada, que é exatamente o
     // cenário que este teste quer: provar que rota protegida responde 401 sem token.
@@ -154,6 +158,14 @@ class SecurityConfigTest {
         when(consultarParceiros.listarDisponiveisParaRevenda()).thenReturn(List.of());
 
         mockMvc.perform(get("/api/parceiros")).andExpect(status().isOk());
+    }
+
+    // Quem ainda não entrou já vê, no anúncio, que tipos o evento vende.
+    @Test
+    void shouldServeTheTicketTypesOfAnEventWithoutToken() throws Exception {
+        when(tiposDeIngresso.doEvento(1L)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/events/1/tipos-de-ingresso")).andExpect(status().isOk());
     }
 
     @Test

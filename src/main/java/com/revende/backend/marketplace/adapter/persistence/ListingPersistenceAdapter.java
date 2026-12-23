@@ -5,9 +5,9 @@ import com.revende.backend.marketplace.application.port.ListingFilter;
 import com.revende.backend.marketplace.application.port.ListingQueryPort;
 import com.revende.backend.marketplace.application.port.ListingRepositoryPort;
 import com.revende.backend.marketplace.application.port.ListingView;
+import com.revende.backend.marketplace.application.port.TipoDeIngressoDoAnuncio;
 import com.revende.backend.marketplace.entity.TicketListing;
 import com.revende.backend.marketplace.model.ListingStatus;
-import com.revende.backend.marketplace.model.TicketType;
 import com.revende.backend.shared.pagination.PageQuery;
 import com.revende.backend.shared.pagination.PageResult;
 import java.time.Instant;
@@ -88,7 +88,10 @@ public class ListingPersistenceAdapter implements ListingRepositoryPort, Listing
                 row.getSellerId(),
                 row.getSellerName(),
                 row.getSellerPictureUrl(),
-                TicketType.valueOf(row.getTicketType()),
+                new TipoDeIngressoDoAnuncio(
+                        row.getTipoDeIngressoId(),
+                        row.getTipoDeIngressoNome(),
+                        Boolean.TRUE.equals(row.getTipoDeIngressoMeiaEntrada())),
                 row.getOriginalPrice(),
                 row.getPrice(),
                 row.getQuantity(),

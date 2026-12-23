@@ -3,7 +3,6 @@ package com.revende.backend.marketplace.entity;
 import com.revende.backend.marketplace.model.ListingNotActiveException;
 import com.revende.backend.marketplace.model.ListingStatus;
 import com.revende.backend.marketplace.model.NotListingOwnerException;
-import com.revende.backend.marketplace.model.TicketType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -43,9 +42,9 @@ public class TicketListing {
     @Column(name = "seller_id", nullable = false)
     private Long sellerId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "ticket_type", nullable = false, length = 20)
-    private TicketType ticketType;
+    /** Um dos tipos que o evento vende. O banco confere que é do mesmo evento (V13). */
+    @Column(name = "tipo_de_ingresso_id", nullable = false)
+    private Long tipoDeIngressoId;
 
     @Column(name = "original_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal originalPrice;
@@ -74,7 +73,7 @@ public class TicketListing {
     public static TicketListing publish(
             Long eventId,
             Long sellerId,
-            TicketType ticketType,
+            Long tipoDeIngressoId,
             BigDecimal originalPrice,
             BigDecimal price,
             int quantity,
@@ -83,7 +82,7 @@ public class TicketListing {
         return TicketListing.builder()
                 .eventId(eventId)
                 .sellerId(sellerId)
-                .ticketType(ticketType)
+                .tipoDeIngressoId(tipoDeIngressoId)
                 .originalPrice(originalPrice)
                 .price(price)
                 .quantity(quantity)

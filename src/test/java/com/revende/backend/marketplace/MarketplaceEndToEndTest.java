@@ -1,5 +1,6 @@
 package com.revende.backend.marketplace;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
@@ -72,7 +73,7 @@ class MarketplaceEndToEndTest {
         long eventoId = criarEvento(vendedora, "Festival das Águas", "Recife", "festivais");
         long outroEventoId = criarEvento(vendedora, "Peça de Domingo", "Natal", "teatro");
 
-        long anuncioId = publicar(vendedora, eventoId, "INTEIRA", 2)
+        long anuncioId = publicar(vendedora, eventoId, "Inteira", 2)
                 .andExpect(status().isCreated())
                 .andExpect(header().string(HttpHeaders.LOCATION, containsString("/api/listings/")))
                 .andExpect(jsonPath("$.status").value("ATIVO"))
@@ -84,7 +85,7 @@ class MarketplaceEndToEndTest {
                 .getResponse()
                 .getContentAsString()
                 .transform(this::id);
-        publicar(vendedora, outroEventoId, "MEIA", 1).andExpect(status().isCreated());
+        publicar(vendedora, outroEventoId, "Meia-entrada", 1).andExpect(status().isCreated());
 
         // Vitrine pública: evento embutido, vendedor sem dado de contato.
         mockMvc.perform(get("/api/listings"))
@@ -100,9 +101,10 @@ class MarketplaceEndToEndTest {
         mockMvc.perform(get("/api/listings").param("city", "recife").param("q", "teatro"))
                 .andExpect(jsonPath("$.content", hasSize(0)));
         mockMvc.perform(get("/api/listings").param("eventId", String.valueOf(outroEventoId)))
-                .andExpect(jsonPath("$.content[0].ticketType").value("MEIA"));
+                .andExpect(jsonPath("$.content[0].tipoDeIngresso.nome").value("Meia-entrada"))
+                .andExpect(jsonPath("$.content[0].tipoDeIngresso.meiaEntrada").value(true));
         // Grade da home: uma oferta por evento, a mais barata, com a contagem do evento.
-        publicar(vendedora, eventoId, "VIP", 1, "120.00").andExpect(status().isCreated());
+        publicar(vendedora, eventoId, "Inteira", 1, "120.00").andExpect(status().isCreated());
         mockMvc.perform(get("/api/listings").param("onePerEvent", "true"))
                 .andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.content[?(@.event.name == 'Festival das Águas')].price")
@@ -118,10 +120,15 @@ class MarketplaceEndToEndTest {
         mockMvc.perform(get("/api/listings/cities")).andExpect(jsonPath("$", hasSize(2)));
         mockMvc.perform(get("/api/events"))
                 .andExpect(jsonPath("$.totalElements").value(2));
-        mockMvc.perform(get("/api/events").param("name", "ÁGUAS")).andExpect(jsonPath("$.content", hasSize(1)));
-        mockMvc.perform(get("/api/events"))
-                .andExpect(jsonPath("$.totalElements").value(2));
-        mockMvc.perform(get("/api/events").param("name", "ÁGUAS")).andExpect(jsonPath("$.content", hasSize(1)));
+        // Busca sem acento nem caixa, no nome, no local e na cidade; as palavras se somam.
+        mockMvc.perform(get("/api/events").param("q", "ÁGUAS")).andExpect(jsonPath("$.content", hasSize(1)));
+        mockMvc.perform(get("/api/events").param("q", "festival aguas"))
+                .andExpect(jsonPath("$.content[0].name").value("Festival das Águas"));
+        mockMvc.perform(get("/api/events").param("q", "natal  ARENA domingo"))
+                .andExpect(jsonPath("$.content[*].name", contains("Peça de Domingo")));
+        mockMvc.perform(get("/api/events").param("q", "natal festival")).andExpect(jsonPath("$.content", hasSize(0)));
+        mockMvc.perform(get("/api/events").param("q", "natal")).andExpect(jsonPath("$.content", hasSize(1)));
+        mockMvc.perform(get("/api/events").param("q", "100%")).andExpect(jsonPath("$.content", hasSize(0)));
 
         // Só quem vende altera; posse antes de estado.
         mockMvc.perform(patch("/api/listings/{id}/sold", anuncioId).header(HttpHeaders.AUTHORIZATION, estranho))
@@ -214,7 +221,7 @@ class MarketplaceEndToEndTest {
         jdbc.update("UPDATE events SET transferencia_permitida = FALSE WHERE id = ?", eventoId);
         mockMvc.perform(get("/api/events/{id}", eventoId))
                 .andExpect(jsonPath("$.aceitaAnuncio").value(false));
-        publicar(vendedor, eventoId, "INTEIRA", 1)
+        publicar(vendedor, eventoId, "Inteira", 1)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message", containsString("não aceita anúncio")));
 
@@ -223,7 +230,7 @@ class MarketplaceEndToEndTest {
         mockMvc.perform(get("/api/events/{id}", eventoId))
                 .andExpect(jsonPath("$.parceiro").doesNotExist())
                 .andExpect(jsonPath("$.aceitaAnuncio").value(false));
-        publicar(vendedor, eventoId, "INTEIRA", 1).andExpect(status().isConflict());
+        publicar(vendedor, eventoId, "Inteira", 1).andExpect(status().isConflict());
 
         // Os testes desta classe dividem o banco, e outros contam os eventos.
         jdbc.update("DELETE FROM events WHERE id = ?", eventoId);
@@ -239,19 +246,24 @@ class MarketplaceEndToEndTest {
         mockMvc.perform(get("/api/events/999999")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/listings/999999")).andExpect(status().isNotFound());
 
-        publicar(vendedor, 999_999L, "INTEIRA", 1).andExpect(status().isNotFound());
+        publicarComTipo(vendedor, 999_999L, 1L).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/events/999999/tipos-de-ingresso")).andExpect(status().isNotFound());
 
         long eventoId = criarEvento(vendedor, "Show de Ontem", "Manaus", "shows");
-        publicar(vendedor, eventoId, "CAMAROTE", 1)
+        long outroEvento = criarEvento(vendedor, "Show de Amanhã", "Manaus", "shows");
+        // Tipo de outro evento: erro no campo, não anúncio com o tipo errado.
+        publicarComTipo(vendedor, eventoId, tipoId(outroEvento, "Inteira"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(containsString("INTEIRA, MEIA, VIP, BACKSTAGE")));
+                .andExpect(
+                        jsonPath("$.fields.tipoDeIngressoId").value("Escolha um dos tipos de ingresso deste evento."));
+        jdbc.update("DELETE FROM events WHERE id = ?", outroEvento);
 
         // Evento que já começou: some da busca e não aceita anúncio novo.
         jdbc.update(
                 "UPDATE events SET starts_at = ? WHERE id = ?",
                 java.sql.Timestamp.from(Instant.now().minus(1, ChronoUnit.HOURS)),
                 eventoId);
-        publicar(vendedor, eventoId, "INTEIRA", 1).andExpect(status().isConflict());
+        publicar(vendedor, eventoId, "Inteira", 1).andExpect(status().isConflict());
         mockMvc.perform(get("/api/events").param("city", "Manaus"))
                 .andExpect(jsonPath("$.totalElements").value(0));
         mockMvc.perform(get("/api/events/{id}", eventoId)).andExpect(status().isOk());
@@ -260,6 +272,59 @@ class MarketplaceEndToEndTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Sem token\"}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldListTheTicketTypesOfEachEventInItsOwnOrder() throws Exception {
+        String vendedor = registrar("Lia", "lia@example.com");
+        String data = Instant.now().plus(10, ChronoUnit.DAYS).toString();
+
+        // Sem lista, o evento nasce com os dois que a lei garante.
+        long padrao = criarEvento(vendedor, "Show Padrão", "Belém", "shows");
+        mockMvc.perform(get("/api/events/{id}/tipos-de-ingresso", padrao))
+                .andExpect(jsonPath("$[*].nome", contains("Inteira", "Meia-entrada")))
+                .andExpect(jsonPath("$[*].meiaEntrada", contains(false, true)));
+
+        long proprio = id(mockMvc.perform(post("/api/events")
+                        .header(HttpHeaders.AUTHORIZATION, vendedor)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"Show com Setores","date":"%s","venue":"Arena","city":"Belém","categoria":"shows",
+                                 "parceiro":"sympla","tiposDeIngresso":[{"nome":"Pista"},
+                                 {"nome":" Pista — Meia-entrada ","meiaEntrada":true},{"nome":"Camarote"}]}
+                                """
+                                        .formatted(data)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        mockMvc.perform(get("/api/events/{id}/tipos-de-ingresso", proprio))
+                .andExpect(jsonPath("$[*].nome", contains("Pista", "Pista — Meia-entrada", "Camarote")))
+                .andExpect(jsonPath("$[*].meiaEntrada", contains(false, true, false)));
+
+        publicar(vendedor, proprio, "Camarote", 1).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/listings").param("eventId", String.valueOf(proprio)))
+                .andExpect(jsonPath("$.content[0].tipoDeIngresso.nome").value("Camarote"))
+                .andExpect(jsonPath("$.content[0].tipoDeIngresso.meiaEntrada").value(false));
+
+        // Dois com o mesmo nome: quem anuncia não saberia qual escolher.
+        mockMvc.perform(post("/api/events")
+                        .header(HttpHeaders.AUTHORIZATION, vendedor)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                """
+                                {"name":"Repetido","date":"%s","venue":"Arena","city":"Belém","categoria":"shows",
+                                 "parceiro":"sympla","tiposDeIngresso":[{"nome":"Pista"},{"nome":"pista"}]}
+                                """
+                                        .formatted(data)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.tiposDeIngresso")
+                        .value("Cada tipo de ingresso precisa de um nome diferente."));
+
+        // Os testes desta classe dividem o banco: sai daqui sem deixar evento na vitrine.
+        jdbc.update("DELETE FROM ticket_listings WHERE event_id IN (?, ?)", padrao, proprio);
+        jdbc.update("DELETE FROM events WHERE id IN (?, ?)", padrao, proprio);
     }
 
     @Test
@@ -273,7 +338,7 @@ class MarketplaceEndToEndTest {
 
         // A vitrine filtra pela categoria do evento, pelo slug — não pelo texto. Os testes
         // desta classe dividem o banco: a checagem é "só daquela categoria", não uma contagem.
-        publicar(vendedor, eventoId, "INTEIRA", 1).andExpect(status().isCreated());
+        publicar(vendedor, eventoId, "Inteira", 1).andExpect(status().isCreated());
         mockMvc.perform(get("/api/listings").param("categoria", "stand-up"))
                 .andExpect(jsonPath("$.content[*].event.id", hasItem((int) eventoId)))
                 .andExpect(jsonPath("$.content[*].event.category", everyItem(is("Stand-up"))));
@@ -365,14 +430,38 @@ class MarketplaceEndToEndTest {
 
     private ResultActions publicar(String token, long eventoId, String tipo, int quantidade, String preco)
             throws Exception {
+        return publicarComTipo(token, eventoId, tipoId(eventoId, tipo), quantidade, preco);
+    }
+
+    private ResultActions publicarComTipo(String token, long eventoId, long tipoId) throws Exception {
+        return publicarComTipo(token, eventoId, tipoId, 1, "150.00");
+    }
+
+    private ResultActions publicarComTipo(String token, long eventoId, long tipoId, int quantidade, String preco)
+            throws Exception {
         return mockMvc.perform(post("/api/listings")
                 .header(HttpHeaders.AUTHORIZATION, token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                         """
-                        {"eventId":%d,"ticketType":"%s","originalPrice":200.00,"price":%s,"quantity":%d}
+                        {"eventId":%d,"tipoDeIngressoId":%d,"originalPrice":200.00,"price":%s,"quantity":%d}
                         """
-                                .formatted(eventoId, tipo, preco, quantidade)));
+                                .formatted(eventoId, tipoId, preco, quantidade)));
+    }
+
+    // O id do tipo pelo nome, como o front faz: lê a lista do evento e escolhe.
+    private long tipoId(long eventoId, String nome) throws Exception {
+        String corpo = mockMvc.perform(get("/api/events/{id}/tipos-de-ingresso", eventoId))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        for (JsonNode tipo : json.readTree(corpo)) {
+            if (tipo.get("nome").asText().equals(nome)) {
+                return tipo.get("id").asLong();
+            }
+        }
+        throw new IllegalStateException("O evento " + eventoId + " não vende " + nome);
     }
 
     private long id(String corpo) {

@@ -21,7 +21,7 @@ o negócio, nas notas deste vault e nos nomes de classe do código.
 | Lote | `quantity` | Quantidade de ingressos de um anúncio, vendida em bloco. Ver [[RN-009 Lote de ingressos é indivisível]] |
 | Preço original | `originalPrice` | Quanto o vendedor pagou na compra oficial |
 | Preço de revenda | `price` | Quanto o vendedor pede. Ver [[RN-004 Preço de revenda é livre]] |
-| Tipo de ingresso | `TicketType` | Inteira, meia, VIP ou backstage. Ver [[Tipo de Ingresso]] |
+| Tipo de ingresso | `TipoDeIngresso` | Um dos ingressos que o evento vende ("Pista", "Camarote", "Meia-entrada"); lista de cada evento. Ver [[Tipo de Ingresso]] |
 | Situação do anúncio | `ListingStatus` | Ativo, vendido ou cancelado. Ver [[Status do Anúncio]] |
 | Categoria | `Categoria` | Tipo de evento para navegar: Shows, Festivais, Teatro... Lista curada. Ver [[Categoria]] |
 | Parceiro | `Parceiro` | Plataforma que emitiu o ingresso original (Sympla, Eventim...). Todo evento tem um; é onde o ingresso troca de titular. Na tela, "emitido pela Sympla", nunca "parceira". Ver [[Parceiros e transferência do ingresso]] |
