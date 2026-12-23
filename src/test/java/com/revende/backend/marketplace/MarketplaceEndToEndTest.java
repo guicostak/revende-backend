@@ -185,8 +185,9 @@ class MarketplaceEndToEndTest {
                     .andExpect(jsonPath("$[0].slug").value("bilheteria-digital"))
                     .andExpect(jsonPath("$[0].nome").value("Bilheteria Digital"))
                     .andExpect(jsonPath("$[0].logoUrl").value("/img/parceiros/bilheteria-digital.png"))
-                    // Sem logo, o campo nem vai: o front mostra a inicial.
-                    .andExpect(jsonPath("$[?(@.slug == 'blueticket')].logoUrl").isEmpty())
+                    .andExpect(jsonPath("$[?(@.slug == 'ingresse')].logoUrl", hasItem("/img/parceiros/ingresse.png")))
+                    .andExpect(
+                            jsonPath("$[?(@.slug == 'blueticket')].logoUrl", hasItem("/img/parceiros/blueticket.png")))
                     .andExpect(jsonPath("$[*].slug", hasItem("sympla")))
                     .andExpect(jsonPath("$[*].slug", not(hasItem("uhuu"))))
                     .andExpect(jsonPath("$[0].id").doesNotExist());
