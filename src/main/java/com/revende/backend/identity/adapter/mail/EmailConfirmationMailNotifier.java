@@ -36,7 +36,8 @@ public class EmailConfirmationMailNotifier implements EmailConfirmationNotifierP
 
                 %s
 
-                O link vale por %d horas. Se ele vencer, peça outro em Minha conta.
+                O link vale por %d horas. Se ele vencer, abra-o mesmo assim: a página
+                deixa você pedir outro.
 
                 Se você não criou uma conta na Revende, ignore este e-mail.
 

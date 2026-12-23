@@ -35,7 +35,7 @@ substitui o anterior. Conta já confirmada não recebe nada, e a resposta é a m
 
 | Situação | Resposta |
 |---|---|
-| Token inválido, vencido, já usado, ou conta bloqueada | **400** "Este link de confirmação é inválido ou expirou. Peça um novo em Minha conta." |
+| Token inválido, vencido, já usado, ou conta bloqueada | **400** "Este link de confirmação é inválido ou expirou. Peça um novo." |
 | Reenviar em menos de 1 minuto | **429** com `Retry-After` |
 | Reenviar sem sessão | **401** |
 
