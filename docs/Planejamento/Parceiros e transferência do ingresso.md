@@ -79,6 +79,7 @@ Entram por migration, pela moderação. Não há cadastro pela tela.
 |---|---|
 | `id`, `slug` (único), `nome` | "Sympla", "Eventim" |
 | `site_url` | link "abrir na Sympla" no passo a passo |
+| `logo_url` | ícone da plataforma no `/anunciar` (V15, 2026-12-23). Caminho no front (`/img/parceiros/sympla.svg`, cópia do ícone oficial: as plataformas bloqueiam a imagem usada de fora) ou URL absoluta. Nulo: a tela mostra a inicial. A API omite o campo quando nulo |
 | `modo_de_transferencia` | `NA_PLATAFORMA`, `API` ou `NAO_PERMITE` |
 | `transfere_ate_horas_antes` | prazo da plataforma para trocar o titular. O anúncio sai da vitrine quando ele passa: depois dele não há como entregar |
 | `dados_do_novo_titular` | o que a plataforma exige do comprador (`NOME`, `EMAIL`, `CPF`). É o que o checkout pede |
@@ -108,7 +109,7 @@ plataforma. Se um dia o mesmo evento vender por duas, o campo desce para o anún
 |---|---|---|
 | `parceiros` | `integracao` | nome do adaptador no código. Cada parceiro é um adaptador atrás da mesma porta (ADR-0007, item 5) |
 | `parceiros` | `homologado_em`; `status` ganha `EM_HOMOLOGACAO` | ver seção 5 |
-| `parceiros` | `contato_tecnico`, `acordo_assinado_em`, `logo_url` | relacionamento com a plataforma |
+| `parceiros` | `contato_tecnico`, `acordo_assinado_em` | relacionamento com a plataforma |
 | `events` | `evento_externo_id`, `sincronizado_em` | cópia sincronizada (ADR-0007, item 2) |
 | `ticket_listings` | `codigo_do_ingresso_cifrado` | cifrado com chave de ambiente; nunca público, nunca mostrado ao comprador antes do pagamento |
 

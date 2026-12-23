@@ -184,6 +184,9 @@ class MarketplaceEndToEndTest {
                     .andExpect(jsonPath("$", hasSize(7)))
                     .andExpect(jsonPath("$[0].slug").value("bilheteria-digital"))
                     .andExpect(jsonPath("$[0].nome").value("Bilheteria Digital"))
+                    .andExpect(jsonPath("$[0].logoUrl").value("/img/parceiros/bilheteria-digital.png"))
+                    // Sem logo, o campo nem vai: o front mostra a inicial.
+                    .andExpect(jsonPath("$[?(@.slug == 'blueticket')].logoUrl").isEmpty())
                     .andExpect(jsonPath("$[*].slug", hasItem("sympla")))
                     .andExpect(jsonPath("$[*].slug", not(hasItem("uhuu"))))
                     .andExpect(jsonPath("$[0].id").doesNotExist());
@@ -200,6 +203,7 @@ class MarketplaceEndToEndTest {
         mockMvc.perform(get("/api/events/{id}", eventoId))
                 .andExpect(jsonPath("$.parceiro.slug").value("sympla"))
                 .andExpect(jsonPath("$.parceiro.nome").value("Sympla"))
+                .andExpect(jsonPath("$.parceiro.logoUrl").value("/img/parceiros/sympla.svg"))
                 .andExpect(jsonPath("$.aceitaAnuncio").value(true));
 
         String data = Instant.now().plus(10, ChronoUnit.DAYS).toString();
