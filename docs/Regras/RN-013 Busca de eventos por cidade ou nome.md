@@ -6,7 +6,8 @@ codigo: src/main/java/com/revende/backend/catalog/adapter/persistence/EventSearc
 
 # RN-013 — Busca de eventos por cidade ou por palavras
 
-> `GET /api/events?city=&q=`: os dois filtros **se somam**. `q` procura cada palavra no nome,
+> `GET /api/events?city=&q=&parceiro=`: os filtros **se somam**. `parceiro` é o slug da
+> plataforma que emitiu o ingresso: o `/anunciar` escolhe a plataforma antes do evento. `q` procura cada palavra no nome,
 > no local e na cidade do evento, **em qualquer ordem**, sem diferença de acento nem de caixa.
 > Só evento que ainda não começou, paginado, por data e depois id — ou por relevância, com
 > `?ordem=relevancia` ([[RN-016 Eventos mais relevantes primeiro]]).
@@ -14,7 +15,8 @@ codigo: src/main/java/com/revende/backend/catalog/adapter/persistence/EventSearc
 ## Comportamento exato
 
 ```
-city   → igualdade, sem caixa          ("são paulo" acha "São Paulo"; "sao paulo" não)
+city     → igualdade, sem caixa          ("são paulo" acha "São Paulo"; "sao paulo" não)
+parceiro → slug exato da plataforma      (slug desconhecido → lista vazia, não erro)
 q      → cada palavra é um LIKE '%palavra%' na coluna `busca`, todas obrigatórias
          "sao paulo allianz" → o show no Allianz Parque, em São Paulo
          até 5 palavras; repetidas contam uma vez; %, _ e \ valem como texto
@@ -45,6 +47,6 @@ cidade, raramente do nome exato, e quase nunca digita acento no celular.
 ## Histórico
 
 v1: `city` **ou** `name`, cidade com precedência, sem paginação. v2 (2026-12-21): somados,
-paginado, só futuro. v3 (2026-12-23): `name` virou `q`, por palavras, sem acento, com índice.
+paginado, só futuro. v3 (2026-12-23): `name` virou `q`, por palavras, sem acento, com índice; `parceiro` no mesmo dia.
 
 Aplicada em [[UC-03 Listar eventos]].

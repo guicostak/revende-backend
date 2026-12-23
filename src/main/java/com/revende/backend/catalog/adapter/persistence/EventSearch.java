@@ -78,6 +78,12 @@ class EventSearch {
             params.add(filter.city());
             sql.append(" AND lower(e.city) = lower(?").append(params.size()).append(')');
         }
+        if (filter.parceiro() != null) {
+            params.add(filter.parceiro());
+            sql.append(" AND e.parceiro_id = (SELECT p.id FROM parceiros p WHERE p.slug = ?")
+                    .append(params.size())
+                    .append(')');
+        }
         for (String padrao : padroesDaBusca(filter.busca())) {
             params.add(padrao);
             sql.append(" AND e.busca LIKE lower(sem_acento(?")

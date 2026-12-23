@@ -364,6 +364,20 @@ class MarketplaceEndToEndTest {
                 .andExpect(jsonPath("$.content[0].name").value("Dois Vendendo"))
                 .andExpect(jsonPath("$.content[3].name").value("Daqui a Pouco"));
 
+        // O /anunciar escolhe a plataforma antes do evento: só os eventos dela.
+        mockMvc.perform(get("/api/events").param("city", "Palmas").param("parceiro", "sympla"))
+                .andExpect(jsonPath("$.totalElements").value(4));
+        jdbc.update(
+                "UPDATE events SET parceiro_id = (SELECT id FROM parceiros WHERE slug = 'eventim') WHERE id = ?",
+                longe);
+        mockMvc.perform(get("/api/events")
+                        .param("city", "Palmas")
+                        .param("parceiro", "eventim")
+                        .param("ordem", "relevancia"))
+                .andExpect(jsonPath("$.content[*].name", contains("Dois Vendendo")));
+        mockMvc.perform(get("/api/events").param("parceiro", "nao-existe"))
+                .andExpect(jsonPath("$.totalElements").value(0));
+
         mockMvc.perform(get("/api/events").param("ordem", "popular"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Valor inválido para 'ordem'."));

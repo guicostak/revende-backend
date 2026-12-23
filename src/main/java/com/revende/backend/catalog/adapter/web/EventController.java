@@ -47,17 +47,20 @@ public class EventController {
     /**
      * @param q trecho do nome, do local ou da cidade, sem diferença de acento nem de caixa
      * @param ordem {@code data} (padrão) ou {@code relevancia}, que é a RN-016
+     * @param parceiro slug da plataforma que emitiu o ingresso: o {@code /anunciar} escolhe a
+     *     plataforma antes do evento
      */
     @GetMapping
     public PageResult<EventResponse> list(
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) OrdemDosEventos ordem,
+            @RequestParam(required = false) String parceiro,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
         return listEvents
                 .listUpcoming(
-                        new EventFilter(city, q),
+                        new EventFilter(city, q, parceiro),
                         ordem == null ? OrdemDosEventos.DATA : ordem,
                         PageQuery.of(page, size))
                 .map(comParceiro(parceiros.buscarTodosPorId()));
