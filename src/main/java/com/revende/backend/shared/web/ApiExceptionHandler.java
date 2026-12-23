@@ -4,8 +4,11 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.revende.backend.catalog.application.CategoriaNaoEncontradaException;
 import com.revende.backend.catalog.application.EventNotFoundException;
 import com.revende.backend.catalog.application.ParceiroNaoEncontradoException;
+import com.revende.backend.identity.application.AccountNotFoundException;
 import com.revende.backend.identity.application.EmailAlreadyRegisteredException;
+import com.revende.backend.identity.application.EmailConfirmationCooldownException;
 import com.revende.backend.identity.application.InvalidCredentialsException;
+import com.revende.backend.identity.application.InvalidEmailConfirmationTokenException;
 import com.revende.backend.identity.application.InvalidPasswordResetTokenException;
 import com.revende.backend.identity.application.InvalidRefreshTokenException;
 import com.revende.backend.identity.application.TooManyLoginAttemptsException;
@@ -68,7 +71,11 @@ public class ApiExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.CONFLICT.value(), exception.getMessage()));
     }
 
-    @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
+    @ExceptionHandler({
+        InvalidCredentialsException.class,
+        InvalidRefreshTokenException.class,
+        AccountNotFoundException.class
+    })
     public ResponseEntity<ErrorResponse> handleUnauthenticated(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED.value(), exception.getMessage()));
@@ -84,9 +91,18 @@ public class ApiExceptionHandler {
                 .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), exception.getMessage()));
     }
 
+    @ExceptionHandler(EmailConfirmationCooldownException.class)
+    public ResponseEntity<ErrorResponse> handleEmailCooldown(EmailConfirmationCooldownException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(
+                        HttpHeaders.RETRY_AFTER,
+                        String.valueOf(Math.max(1, exception.getRetryAfter().toSeconds())))
+                .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS.value(), exception.getMessage()));
+    }
+
     // 400, não 401: quem chama não está autenticando, está usando um link que não serve mais.
-    @ExceptionHandler(InvalidPasswordResetTokenException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidResetToken(InvalidPasswordResetTokenException exception) {
+    @ExceptionHandler({InvalidPasswordResetTokenException.class, InvalidEmailConfirmationTokenException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidResetToken(RuntimeException exception) {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(HttpStatus.BAD_REQUEST.value(), exception.getMessage()));
     }

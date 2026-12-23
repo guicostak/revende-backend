@@ -13,10 +13,13 @@ import com.revende.backend.catalog.application.port.CreateEventUseCase;
 import com.revende.backend.catalog.application.port.GetEventUseCase;
 import com.revende.backend.catalog.application.port.ListEventsUseCase;
 import com.revende.backend.catalog.application.port.ListarCategoriasUseCase;
+import com.revende.backend.identity.application.port.ConfirmEmailUseCase;
+import com.revende.backend.identity.application.port.GetMyAccountUseCase;
 import com.revende.backend.identity.application.port.LoginUseCase;
 import com.revende.backend.identity.application.port.LogoutUseCase;
 import com.revende.backend.identity.application.port.RefreshSessionUseCase;
 import com.revende.backend.identity.application.port.RegisterUserUseCase;
+import com.revende.backend.identity.application.port.RequestEmailConfirmationUseCase;
 import com.revende.backend.identity.application.port.RequestPasswordResetUseCase;
 import com.revende.backend.identity.application.port.ResetPasswordUseCase;
 import com.revende.backend.marketplace.application.port.CancelListingUseCase;
@@ -66,6 +69,15 @@ class SecurityConfigTest {
 
     @MockBean
     private LogoutUseCase logout;
+
+    @MockBean
+    private ConfirmEmailUseCase confirmEmail;
+
+    @MockBean
+    private GetMyAccountUseCase getMyAccount;
+
+    @MockBean
+    private RequestEmailConfirmationUseCase requestEmailConfirmation;
 
     @MockBean
     private RequestPasswordResetUseCase requestPasswordReset;

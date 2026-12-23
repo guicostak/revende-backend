@@ -20,6 +20,7 @@ public class RegisterUserService implements RegisterUserUseCase {
     private final UserRepositoryPort users;
     private final PasswordHasherPort passwordHasher;
     private final SessionIssuer sessionIssuer;
+    private final EmailConfirmationIssuer emailConfirmation;
 
     @Override
     @Transactional
@@ -41,6 +42,9 @@ public class RegisterUserService implements RegisterUserUseCase {
                 .createdAt(agora)
                 .updatedAt(agora)
                 .build());
+
+        // A pessoa entra na hora; o e-mail confirmado só é exigido para anunciar e comprar.
+        emailConfirmation.issue(salvo, agora);
 
         // Quem acabou de criar a conta não escolheu "manter conectado": vale o padrão, desmarcado.
         return sessionIssuer.issueFor(salvo, false);
