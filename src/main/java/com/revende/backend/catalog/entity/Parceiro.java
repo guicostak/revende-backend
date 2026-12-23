@@ -42,7 +42,7 @@ public class Parceiro {
     @Column(name = "site_url", nullable = false, length = 200)
     private String siteUrl;
 
-    /** Caminho no front (`/img/parceiros/sympla.svg`) ou URL absoluta. Nulo: a tela mostra a inicial. */
+    /** Caminho no front (`/img/parceiros/sympla.png`) ou URL absoluta. Nulo: a tela mostra a inicial. */
     @Column(name = "logo_url", length = 300)
     private String logoUrl;
 

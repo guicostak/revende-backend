@@ -204,7 +204,7 @@ class MarketplaceEndToEndTest {
         mockMvc.perform(get("/api/events/{id}", eventoId))
                 .andExpect(jsonPath("$.parceiro.slug").value("sympla"))
                 .andExpect(jsonPath("$.parceiro.nome").value("Sympla"))
-                .andExpect(jsonPath("$.parceiro.logoUrl").value("/img/parceiros/sympla.svg"))
+                .andExpect(jsonPath("$.parceiro.logoUrl").value("/img/parceiros/sympla.png"))
                 .andExpect(jsonPath("$.aceitaAnuncio").value(true));
 
         String data = Instant.now().plus(10, ChronoUnit.DAYS).toString();
